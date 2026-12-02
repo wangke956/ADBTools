@@ -2,7 +2,7 @@
   "version": {
     "major": 1,
     "minor": 8,
-    "patch": 43,
+    "patch": 44,
     "build": 0
   },
   "adb": {
@@ -27,7 +27,12 @@
     "window_width": 1200,
     "window_height": 800,
     "auto_save_layout": true,
-    "show_tooltips": true
+    "show_tooltips": true,
+    "hidden_tabs": [
+      "datong_tab",
+      "ADB_02",
+      "tab_3"
+    ]
   },
   "devices": {
     "default_device": "",
@@ -101,7 +106,7 @@
     "pull_log": "Ctrl+L",
     "reboot_device": "Ctrl+R"
   },
-  "file_version": "1.8.43",
+  "file_version": "1.8.44",
   "file_manager": {
     "window_size": [
       1468,

@@ -371,6 +371,13 @@ class ADB_Mainwindow(QMainWindow):
         self.add_config_menu()
         self.add_theme_menu()
         
+        # 标签页显示管理菜单（可选择性隐藏标签页，状态持久化到配置）
+        try:
+            from Function_Moudle.tab_visibility_manager import TabVisibilityManager
+            self.tab_visibility_manager = TabVisibilityManager(self)
+        except Exception as e:
+            logger.warning(f"初始化标签页可见性管理器失败: {e}")
+        
         # 添加配置按钮（如果UI中有）
         try:
             self.config_button = self.findChild(QtWidgets.QPushButton, 'config_button')
