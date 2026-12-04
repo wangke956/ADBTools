@@ -76,6 +76,7 @@ class ConfigManager:
             "grpc_address": "localhost:5100",  # lopatnov/translate gRPC服务地址
             "device_tts_path": "/data/user/0/com.saicmotor.voiceservice/files/mgvoice/auotest/tts",  # 设备TTS文本文件路径
             "monitor_interval": 3,  # 持续监听轮询间隔（秒）
+            "mymemory_email": "",  # 可选：MyMemory 账号邮箱，填写后提升免费翻译额度（匿名易触发429）
             "voice_zh": "zh-CN-XiaoxiaoNeural",  # 中文播报音色（edge-tts）
             "voice_en": "en-US-AriaNeural",  # 英文播报音色（edge-tts）
         }

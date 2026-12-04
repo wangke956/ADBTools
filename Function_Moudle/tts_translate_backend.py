@@ -13,8 +13,11 @@
 
 import os
 import re
+import time
+import random
 import asyncio
 import tempfile
+import threading
 
 import requests
 
@@ -48,6 +51,66 @@ ONLINE_VOICES = {
 _HTTP_TIMEOUT = 10
 _GRPC_TIMEOUT = 60
 
+# ==================== 在线接口限流防护 ====================
+# 【修改此处】同一接口两次请求的最小间隔（秒），防止突发调用触发 429
+_MIN_REQUEST_INTERVAL = 1.0
+# 【修改此处】429/5xx 重试次数、退避上限（秒）与重试耗尽后的冷却时长（秒）
+_MAX_RETRIES = 3
+_RETRY_BACKOFF_CAP = 10.0
+_COOLDOWN_SECONDS = 60
+_RETRY_STATUS = {429, 500, 502, 503, 504}
+
+_HTTP_LOCK = threading.Lock()
+_LAST_REQUEST_TS = {}    # provider -> 上次请求时间
+_PROVIDER_COOLDOWN = {}  # provider -> 冷却截止时间戳
+_TRANSLATE_CACHE = {}   # (text, src, tgt) -> 译文，避免重复请求相同文本
+_CACHE_MAX = 200
+
+
+def _http_get_json(provider, url, params):
+    """带节流/退避重试/冷却的 GET JSON 请求
+
+    429/5xx 按 Retry-After 或指数退避重试；重试耗尽将该接口置入冷却，
+    冷却期内调用直接抛错以便上层快速切换备用接口。
+    """
+    deadline = _PROVIDER_COOLDOWN.get(provider, 0)
+    if time.time() < deadline:
+        raise RuntimeError(
+            f"限流冷却中（剩余 {int(deadline - time.time())} 秒）")
+
+    # 节流：同一接口请求间隔不小于 _MIN_REQUEST_INTERVAL
+    with _HTTP_LOCK:
+        wait = _MIN_REQUEST_INTERVAL - (time.time() - _LAST_REQUEST_TS.get(provider, 0))
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_REQUEST_TS[provider] = time.time()
+
+    last_err = None
+    for attempt in range(_MAX_RETRIES):
+        resp = requests.get(url, params=params, timeout=_HTTP_TIMEOUT)
+        if resp.status_code in _RETRY_STATUS:
+            retry_after = resp.headers.get('Retry-After', '')
+            delay = float(retry_after) if retry_after.isdigit() else (2 ** attempt) + random.uniform(0, 0.5)
+            delay = min(delay, _RETRY_BACKOFF_CAP)
+            last_err = f"{resp.status_code} {resp.reason}"
+            logger.warning(f"{provider} 返回 {resp.status_code}，{delay:.1f}s 后重试"
+                           f"（{attempt + 1}/{_MAX_RETRIES}）")
+            time.sleep(delay)
+            continue
+        resp.raise_for_status()
+        return resp.json()
+
+    _PROVIDER_COOLDOWN[provider] = time.time() + _COOLDOWN_SECONDS
+    raise RuntimeError(
+        f"{last_err}（重试 {_MAX_RETRIES} 次仍限流，冷却 {_COOLDOWN_SECONDS} 秒）")
+
+
+def _cache_put(key, value):
+    """写入译文缓存（超出上限时淘汰最早条目）"""
+    if len(_TRANSLATE_CACHE) >= _CACHE_MAX:
+        _TRANSLATE_CACHE.pop(next(iter(_TRANSLATE_CACHE)))
+    _TRANSLATE_CACHE[key] = value
+
 
 def get_backend_config():
     """读取后端相关配置"""
@@ -71,9 +134,15 @@ def translate_text(text, source_lang, target_lang):
     if not text or not text.strip():
         raise ValueError("待翻译文本不能为空")
 
+    # 译文缓存：监听场景下相同文本不重复请求接口
+    cache_key = (text.strip(), source_lang, target_lang)
+    if cache_key in _TRANSLATE_CACHE:
+        return _TRANSLATE_CACHE[cache_key], "译文缓存"
+
     cfg = get_backend_config()
     if cfg['backend'] == 'grpc':
         translated = _grpc_translate(text, source_lang, target_lang, cfg['grpc_address'])
+        _cache_put(cache_key, translated)
         return translated, f"lopatnov/translate ({cfg['grpc_address']})"
 
     # 在线后端：auto 源语言先做启发式检测（含中文→zh，否则→en），
@@ -88,28 +157,40 @@ def translate_text(text, source_lang, target_lang):
         try:
             translated = provider(text, source_lang, target_lang)
             if translated and translated.strip():
-                return translated.strip(), provider.provider_name
+                translated = translated.strip()
+                _cache_put(cache_key, translated)
+                return translated, provider.provider_name
             errors.append(f"{provider.provider_name}: 返回空译文")
         except Exception as e:
             errors.append(f"{provider.provider_name}: {e}")
             logger.warning(f"在线翻译失败: {errors[-1]}")
-    raise RuntimeError("在线翻译失败（已尝试所有接口）:\n" + "\n".join(errors))
+    hint = ""
+    if any('429' in e or '冷却' in e or '额度' in e for e in errors):
+        hint = "\n提示: 免费接口限流/额度不足，可稍后重试、配置 tts_translate.mymemory_email 提升额度，或切换 gRPC 后端"
+    raise RuntimeError("在线翻译失败（已尝试所有接口）:\n" + "\n".join(errors) + hint)
 
 
 def _translate_mymemory(text, source_lang, target_lang):
     """MyMemory 免费翻译接口（无需密钥，匿名有每日额度限制）"""
+    from config_manager import config_manager
     langpair = f"{_ONLINE_LANG_MAP[source_lang]}|{_ONLINE_LANG_MAP[target_lang]}"
-    resp = requests.get(
+    params = {'q': text, 'langpair': langpair}
+    # 可选配置邮箱可提升 MyMemory 免费额度（匿名额度较低易触发 429）
+    email = config_manager.get('tts_translate.mymemory_email', '')
+    if email:
+        params['de'] = email
+    data = _http_get_json(
+        _translate_mymemory.provider_name,
         "https://api.mymemory.translated.net/get",
-        params={'q': text, 'langpair': langpair},
-        timeout=_HTTP_TIMEOUT,
+        params,
     )
-    resp.raise_for_status()
-    data = resp.json()
     status = data.get('responseStatus')
     if status != 200:
         raise RuntimeError(f"接口返回错误: {data.get('responseDetails') or status}")
-    return (data.get('responseData') or {}).get('translatedText', '')
+    translated = (data.get('responseData') or {}).get('translatedText', '')
+    if 'MYMEMORY WARNING' in translated.upper():
+        raise RuntimeError("MyMemory 免费额度已用完，请稍后重试、配置邮箱或切换gRPC后端")
+    return translated
 
 
 _translate_mymemory.provider_name = "MyMemory在线翻译"
@@ -117,19 +198,17 @@ _translate_mymemory.provider_name = "MyMemory在线翻译"
 
 def _translate_google(text, source_lang, target_lang):
     """Google gtx 免费翻译接口（无需密钥，部分网络环境可能不可达）"""
-    resp = requests.get(
+    data = _http_get_json(
+        _translate_google.provider_name,
         "https://translate.googleapis.com/translate_a/single",
-        params={
+        {
             'client': 'gtx',
             'sl': _ONLINE_LANG_MAP[source_lang],
             'tl': _ONLINE_LANG_MAP[target_lang],
             'dt': 't',
             'q': text,
         },
-        timeout=_HTTP_TIMEOUT,
     )
-    resp.raise_for_status()
-    data = resp.json()
     # 返回结构: [[["译文片段","原文片段",...],...],...]
     segments = data[0] if data else []
     return "".join(seg[0] for seg in segments if seg and seg[0])
