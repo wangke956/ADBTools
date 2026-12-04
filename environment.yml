@@ -26,3 +26,7 @@ dependencies:
       - nuitka>=1.8.0
       # ========== 网络相关 ==========
       - requests>=2.28.0
+      # ========== TTS翻译功能 ==========
+      - edge-tts>=6.1.0        # 在线TTS合成（微软音色）
+      - grpcio>=1.60.0         # lopatnov/translate gRPC后端（可选后端，运行时延迟导入）
+      - grpcio-tools>=1.60.0   # 仅用于重新生成gRPC stub，运行时不需要

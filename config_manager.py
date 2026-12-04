@@ -17,7 +17,7 @@ class ConfigManager:
         "version": {
             "major": 1,
             "minor": 8,
-            "patch": 44,
+            "patch": 50,
             "build": 0,
         },
         "adb": {
@@ -70,6 +70,14 @@ class ConfigManager:
                     "description": "adapterservice包，先删除再push"
                 }
             }
+        },
+        "tts_translate": {
+            "backend": "online",  # 翻译/TTS后端：online（免费在线接口+edge-tts）/ grpc（lopatnov/translate自托管）
+            "grpc_address": "localhost:5100",  # lopatnov/translate gRPC服务地址
+            "device_tts_path": "/data/user/0/com.saicmotor.voiceservice/files/mgvoice/auotest/tts",  # 设备TTS文本文件路径
+            "monitor_interval": 3,  # 持续监听轮询间隔（秒）
+            "voice_zh": "zh-CN-XiaoxiaoNeural",  # 中文播报音色（edge-tts）
+            "voice_en": "en-US-AriaNeural",  # 英文播报音色（edge-tts）
         }
     }
     

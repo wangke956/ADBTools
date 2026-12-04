@@ -2,7 +2,7 @@
   "version": {
     "major": 1,
     "minor": 8,
-    "patch": 44,
+    "patch": 50,
     "build": 0
   },
   "adb": {
@@ -79,6 +79,14 @@
     "stop_before_install": true,
     "clear_cache_before_install": false
   },
+  "tts_translate": {
+    "backend": "online",
+    "grpc_address": "localhost:5100",
+    "device_tts_path": "/data/user/0/com.saicmotor.voiceservice/files/mgvoice/auotest/tts",
+    "monitor_interval": 3,
+    "voice_zh": "zh-CN-XiaoxiaoNeural",
+    "voice_en": "en-US-AriaNeural"
+  },
   "network": {
     "proxy_enabled": false,
     "proxy_host": "127.0.0.1",
@@ -106,7 +114,7 @@
     "pull_log": "Ctrl+L",
     "reboot_device": "Ctrl+R"
   },
-  "file_version": "1.8.44",
+  "file_version": "1.8.50",
   "file_manager": {
     "window_size": [
       1468,

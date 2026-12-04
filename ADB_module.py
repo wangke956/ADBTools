@@ -162,6 +162,12 @@ class ADB_Mainwindow(QMainWindow):
         self.voice_asr_test_thread = None  # 语音识别测试线程
         self.voice3_query_thread = None  # 语音3.0 指令下发线程
         self.vhal_warning_inject_thread = None  # VHAL 告警注入线程（ZXD项目 Inbox 告警测试）
+        self.tts_fetch_thread = None  # 设备TTS文本获取线程
+        self.tts_monitor_thread = None  # 设备TTS持续监听线程
+        self.tts_device_translate_thread = None  # 设备TTS文本翻译线程
+        self.tts_translate_thread = None  # 输入文本翻译线程
+        self.tts_synthesize_thread = None  # TTS语音合成线程
+        self.tts_grpc_voices_thread = None  # gRPC服务音色查询线程
 
         # 动态加载ui文件（兼容开发环境、standalone、Nuitka onefile 临时解压目录）
         from app_paths import find_resource
@@ -200,6 +206,7 @@ class ADB_Mainwindow(QMainWindow):
         from Function_Moudle.file_operations import FileOperationsManager
         from Function_Moudle.input_operations import InputOperationsManager
         from Function_Moudle.app_operations import AppOperationsManager
+        from Function_Moudle.tts_translate_operations import TtsTranslateOperationsManager
         self.datong_manager = DatongManager(self)
         self.vr_controller = VRController(self)
         self.device_manager = DeviceManager(self)
@@ -207,6 +214,7 @@ class ADB_Mainwindow(QMainWindow):
         self.file_operations = FileOperationsManager(self)
         self.input_operations = InputOperationsManager(self)
         self.app_operations = AppOperationsManager(self)
+        self.tts_translate_operations = TtsTranslateOperationsManager(self)  # TTS翻译（控件查找与信号连接在管理器内部完成）
         
         # 初始化操作历史管理器
         # self.operation_history = OperationHistoryManager(max_history_size=50)
@@ -465,6 +473,7 @@ class ADB_Mainwindow(QMainWindow):
             'nav_internet_button',   # 网联版项目
             'nav_voice_button',      # 语音相关
             'nav_voice3_button',     # 语音3.0（新增）
+            'nav_tts_translate_button',  # TTS翻译（新增）
             'nav_vhal_warning_button',  # ZXD项目Inbox告警测试（新增）
             'nav_checkversion_button' # 集成版本检查
         ]

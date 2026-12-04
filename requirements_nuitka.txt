@@ -22,6 +22,12 @@ nuitka>=1.8.0
 requests>=2.28.0
 urllib3>=1.26.0
 
+# ========== TTS翻译功能 ==========
+# edge-tts: 在线TTS合成（微软音色）
+edge-tts>=6.1.0
+# grpcio: lopatnov/translate gRPC后端（可选，代码中延迟导入，缺失时在线后端仍可用）
+grpcio>=1.60.0
+
 # ========== 字符编码检测 ==========
 chardet>=4.0.0
 
