@@ -1039,6 +1039,197 @@ p, li { white-space: pre-wrap; }
           </item>
          </layout>
         </widget>
+        <widget class="QWidget" name="tab_as5pm">
+         <attribute name="title">
+          <string>AS5PM项目</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="verticalLayout_as5pm">
+          <item>
+           <widget class="QLabel" name="as5pm_hint_label">
+            <property name="text">
+             <string>以下功能仅适用于AS5PM项目设备，支持ADB/U2两种连接模式</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="as5pm_map_group">
+            <property name="title">
+             <string>星图地图</string>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_as5pm_map">
+             <item>
+              <widget class="QPushButton" name="as5pm_xingtu_debug_button">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Arial Rounded MT Bold</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>【星图开Debug模式】
+adb shell cd /Map/ttndata/files/maps &amp;&amp; touch debug.switch &amp;&amp; ls -al &amp;&amp; sync
+adb reboot
+
+注意：执行成功后设备将立即重启</string>
+               </property>
+               <property name="text">
+                <string>星图开Debug模式（重启生效）</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="as5pm_unlock_gps_button">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Arial Rounded MT Bold</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>【解GPS锁】
+adb root
+adb remount
+adb shell setenforce 0
+adb shell getenforce
+adb shell chmod -R 777 /Map/ttndata</string>
+               </property>
+               <property name="text">
+                <string>解GPS锁</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="as5pm_8155_group">
+            <property name="title">
+             <string>8155</string>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_as5pm_8155">
+             <item>
+              <widget class="QPushButton" name="open_8155_engineering_button">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Arial Rounded MT Bold</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>启动组件：com.zone.hmi.engineeringmode/.EngineeringModeActivity</string>
+               </property>
+               <property name="text">
+                <string>打开8155工程模式</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="SOC_8155_Projact_enter_ActivatePage">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Arial Rounded MT Bold</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>启动组件：com.saicvehicleservice/.MainActivity</string>
+               </property>
+               <property name="text">
+                <string>8155_调起激活页面</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="as5pm_voice_group">
+            <property name="title">
+             <string>语音</string>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_as5pm_voice">
+             <item>
+              <widget class="QPushButton" name="as5pm_google_voice_engineering_button">
+               <property name="minimumSize">
+                <size>
+                 <width>200</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Arial Rounded MT Bold</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>【进入谷歌语音工程模式】
+adb shell am start com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineModeActivity</string>
+               </property>
+               <property name="text">
+                <string>进入谷歌语音工程模式</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
         <widget class="QWidget" name="pul_log">
          <attribute name="title">
           <string>pull log</string>
@@ -1142,6 +1333,47 @@ p, li { white-space: pre-wrap; }
               <property name="text">
                <string>开始拉取日志</string>
               </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="as5pm_full_log_group">
+              <property name="title">
+               <string>AS5PM 全量日志（仅限AS5PM项目）</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_as5pm_full_log">
+               <item>
+                <widget class="QLabel" name="as5pm_full_log_hint_label">
+                 <property name="text">
+                  <string>设备目录：/mnt/vendor/logdata/sovp/logserver_debug
+保存到上方「日志路径」下的时间戳子目录，支持ADB/U2模式</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="as5pm_pull_full_log_button">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>11</pointsize>
+                  </font>
+                 </property>
+                 <property name="toolTip">
+                  <string>adb pull /mnt/vendor/logdata/sovp/logserver_debug 到日志路径（仅适用于AS5PM项目设备）</string>
+                 </property>
+                 <property name="text">
+                  <string>一键拉取全量日志</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </widget>
             </item>
            </layout>
@@ -1255,31 +1487,6 @@ p, li { white-space: pre-wrap; }
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
-             <widget class="QPushButton" name="SOC_8155_Projact_enter_ActivatePage">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>170</width>
-                <height>50</height>
-               </size>
-              </property>
-              <property name="font">
-               <font>
-                <family>Agency FB</family>
-                <pointsize>14</pointsize>
-               </font>
-              </property>
-              <property name="text">
-               <string>8155_调起激活页面</string>
-              </property>
-             </widget>
-            </item>
             <item row="3" column="0">
              <widget class="QPushButton" name="enter_engineering_mode_button">
               <property name="sizePolicy">
@@ -1308,37 +1515,6 @@ p, li { white-space: pre-wrap; }
               </property>
               <property name="text">
                <string>进入工程模式</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QPushButton" name="open_8155_engineering_button">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>50</width>
-                <height>50</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>170</width>
-                <height>50</height>
-               </size>
-              </property>
-              <property name="font">
-               <font>
-                <family>Arial</family>
-                <pointsize>14</pointsize>
-               </font>
-              </property>
-              <property name="text">
-               <string>打开8155工程模式</string>
               </property>
              </widget>
             </item>

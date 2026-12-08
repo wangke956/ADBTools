@@ -200,6 +200,7 @@ class ADB_Mainwindow(QMainWindow):
         
         # 初始化功能管理器（必须在信号连接之前）
         from Function_Moudle.datong_manager import DatongManager
+        from Function_Moudle.as5pm_manager import AS5PMManager
         from Function_Moudle.vr_controller import VRController
         from Function_Moudle.device_manager import DeviceManager
         from Function_Moudle.log_operations import LogManager
@@ -208,6 +209,7 @@ class ADB_Mainwindow(QMainWindow):
         from Function_Moudle.app_operations import AppOperationsManager
         from Function_Moudle.tts_translate_operations import TtsTranslateOperationsManager
         self.datong_manager = DatongManager(self)
+        self.as5pm_manager = AS5PMManager(self)  # AS5PM项目专用功能（星图Debug/解GPS锁/谷歌语音工程模式/全量日志）
         self.vr_controller = VRController(self)
         self.device_manager = DeviceManager(self)
         self.log_operations = LogManager(self, self.device_id, self.connection_mode, self.d)
@@ -262,6 +264,10 @@ class ADB_Mainwindow(QMainWindow):
         self.browse_log_save_path_button.clicked.connect(self.log_operations.browse_log_save_path)  # 浏览日志保存路径
         self.pull_log_button.clicked.connect(self.log_operations.pull_log)  # 拉取日志
         self.open_path_buttom.clicked.connect(self.log_operations.open_path)  # 打开文件所在目录
+        # AS5PM 一键拉取全量日志（pull log页，仅适用于AS5PM项目设备）
+        self.as5pm_pull_full_log_button = self.findChild(QtWidgets.QPushButton, 'as5pm_pull_full_log_button')
+        if self.as5pm_pull_full_log_button:
+            self.as5pm_pull_full_log_button.clicked.connect(self.as5pm_manager.pull_full_log_action)
         self.voice_start_record_button.clicked.connect(self.log_operations.voice_start_record)  # 开始语音录制
         self.voice_stop_record_button.clicked.connect(self.log_operations.voice_stop_record)  # 停止语音录制
         self.voice_pull_record_file_button.clicked.connect(self.log_operations.voice_pull_record_file)  # 拉取录音文件
@@ -363,6 +369,17 @@ class ADB_Mainwindow(QMainWindow):
         self.datong_input_password_button.clicked.connect(self.datong_manager.input_password_action)  # 一键输入密码
         self.datong_open_telenav_engineering_button.clicked.connect(self.datong_manager.open_telenav_engineering_action)  # 打开泰维地图工程模式
         self.datong_set_datetime_button.clicked.connect(self.datong_manager.set_datetime_action)  # 设置设备日期时间
+
+        # AS5PM项目 Tab 按钮信号连接
+        self.as5pm_xingtu_debug_button = self.findChild(QtWidgets.QPushButton, 'as5pm_xingtu_debug_button')
+        self.as5pm_unlock_gps_button = self.findChild(QtWidgets.QPushButton, 'as5pm_unlock_gps_button')
+        self.as5pm_google_voice_engineering_button = self.findChild(QtWidgets.QPushButton, 'as5pm_google_voice_engineering_button')
+        if self.as5pm_xingtu_debug_button:
+            self.as5pm_xingtu_debug_button.clicked.connect(self.as5pm_manager.xingtu_debug_action)  # 星图开Debug模式
+        if self.as5pm_unlock_gps_button:
+            self.as5pm_unlock_gps_button.clicked.connect(self.as5pm_manager.unlock_gps_action)  # 解GPS锁
+        if self.as5pm_google_voice_engineering_button:
+            self.as5pm_google_voice_engineering_button.clicked.connect(self.as5pm_manager.google_voice_engineering_action)  # 进入谷歌语音工程模式
         
         # 添加重新初始化u2按钮（如果UI中有）
         try:
@@ -469,6 +486,7 @@ class ADB_Mainwindow(QMainWindow):
             'nav_adb_button',        # ADB工具
             'nav_datong_button',     # 大通项目
             'nav_cr_button',         # CR项目
+            'nav_as5pm_button',      # AS5PM项目（新增）
             'nav_pulllog_button',    # Pull Log
             'nav_internet_button',   # 网联版项目
             'nav_voice_button',      # 语音相关

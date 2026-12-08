@@ -423,15 +423,13 @@ jobs:
           
           ### 更新内容
           
-          #### v1.8.50 (2026-12-04)
+          #### v1.8.51 (2026-12-08)
           **新增功能**
-          - ✅ 新增「TTS翻译」Tab：获取设备TTS播报文本（自动提权）、多方向翻译（英→中/中→英/自动检测）
-          - ✅ TTS语音合成与PC端播放（edge-tts多音色），双后端支持 lopatnov/translate gRPC 自托管
-          - ✅ 「持续监听」开关：新播报自动翻译，跟随设备切换，连续失败自动停止
+          - ✅ 新增「AS5PM项目」Tab：星图开Debug模式（确认后重启生效）、解GPS锁、进入谷歌语音工程模式，ADB/U2双模式
+          - ✅ pull log 页新增一键拉取全量日志（AS5PM设备 /mnt/vendor/logdata/sovp/logserver_debug）
           
           **体验优化**
-          - 🔧 TTS页双栏布局，记录区随窗口自动伸展；进入页面主窗口自动适当放大
-          - 🔧 译文可编辑，修改后可直接重新合成播报
+          - 🔧 8155工程模式/激活页面按钮移入AS5PM页；命令说明改为悬停提示，移除常驻预览区
           
           ### 下载
           - [便携版 ZIP](https://github.com/${{ github.repository }}/releases/download/v${{ steps.get_version.outputs.version }}/ADBTools_${{ steps.get_version.outputs.version }}_Windows.zip)
@@ -492,13 +490,13 @@ jobs:
           "",
           "### 更新内容",
           "",
-          "#### v1.8.50 (2026-12-04)",
+          "#### v1.8.51 (2026-12-08)",
           "**新增功能**",
-          "- ✅ 修复429限流报错",
+          "- ✅ 新增「AS5PM项目」Tab：星图开Debug模式（确认后重启生效）、解GPS锁、进入谷歌语音工程模式，ADB/U2双模式",
+          "- ✅ pull log 页新增一键拉取全量日志（AS5PM设备目录）",
           "",
           "**体验优化**",
-          "- 🔧 TTS页双栏布局，记录区随窗口自动伸展；进入页面主窗口自动适当放大",
-          "- 🔧 译文可编辑，修改后可直接重新合成播报",
+          "- 🔧 8155工程模式/激活页面按钮移入AS5PM页；命令说明改为悬停提示，移除常驻预览区",
           "",
           "### 下载",
           "- [便携版 ZIP](https://gitee.com/$($env:GITEE_USER)/$($env:GITEE_REPO)/releases/download/$tag/ADBTools_${version}_Windows.zip)",

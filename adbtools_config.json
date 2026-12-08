@@ -2,7 +2,7 @@
   "version": {
     "major": 1,
     "minor": 8,
-    "patch": 50,
+    "patch": 51,
     "build": 0
   },
   "adb": {
@@ -31,7 +31,8 @@
     "hidden_tabs": [
       "datong_tab",
       "ADB_02",
-      "tab_3"
+      "tab_3",
+      "tab_4"
     ]
   },
   "devices": {
@@ -115,7 +116,7 @@
     "pull_log": "Ctrl+L",
     "reboot_device": "Ctrl+R"
   },
-  "file_version": "1.8.50",
+  "file_version": "1.8.51",
   "file_manager": {
     "window_size": [
       1468,

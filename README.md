@@ -461,6 +461,25 @@ ADBTools/
 
 ## 更新日志
 
+### v1.8.51 (2026-12-08)
+
+**新增功能**
+- ✅ 新增「AS5PM项目」Tab：星图开Debug模式（创建 debug.switch 并 sync 落盘，弹窗确认后重启生效）、解GPS锁（root/remount/setenforce 0/chmod -R 777 /Map/ttndata）、进入谷歌语音工程模式
+- ✅ pull log 页新增「AS5PM 全量日志」分组：一键拉取设备 /mnt/vendor/logdata/sovp/logserver_debug 全量日志，保存到日志路径下的时间戳子目录
+- ✅ AS5PM 全部功能兼容 ADB/U2 双连接模式
+
+**体验优化**
+- 🔧 「打开8155工程模式」「8155_调起激活页面」从网联版项目页移入 AS5PM 页（新增 8155 分组）
+- 🔧 AS5PM 命令说明改为按钮悬停提示，移除常驻命令预览区，释放页面空间
+- 🔧 星图Debug执行前弹窗确认重启；全量日志拉取先校验设备目录存在，权限不足时提示先提权
+
+**技术改进**
+- 📦 新增 `Function_Moudle/as5pm_threads.py` / `as5pm_manager.py` 模块
+- 🛡️ 任务防重入：上一任务线程运行中拒绝重复点击，避免运行中线程被GC导致崩溃
+- 🔧 全量日志 pull 超时放宽至 10 分钟；root/remount/reboot/pull 等 ADB 级命令双模式统一走 adb 进程
+
+---
+
 ### v1.8.50 (2026-12-04)
 
 **新增功能**
@@ -531,4 +550,4 @@ ADBTools/
 
 ---
 
-**最后更新**: 2026-12-04
+**最后更新**: 2026-12-08
