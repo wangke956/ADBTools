@@ -2484,6 +2484,61 @@ adb shell am start com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineM
                </item>
               </layout>
              </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_tts_audio_device">
+               <property name="spacing">
+                <number>10</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="tts_audio_device_label">
+                 <property name="minimumSize">
+                  <size>
+                   <width>110</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string>播放设备：</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="tts_audio_device_combo">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>160</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>PC端播放的声音输出设备，切换后立即生效；无声时请确认选择的是实际在听的设备（如蓝牙耳机）</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="tts_audio_device_refresh_button">
+                 <property name="minimumSize">
+                  <size>
+                   <width>90</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>重新枚举系统音频输出设备（插拔耳机/音箱后点击）</string>
+                 </property>
+                 <property name="text">
+                  <string>刷新设备</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
             </layout>
              </widget>
             </item>

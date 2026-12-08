@@ -61,6 +61,8 @@ class TtsTranslateOperationsManager:
             self.tts_voice_combo = mw.findChild(QtWidgets.QComboBox, 'tts_voice_combo')
             self.tts_speak_button = mw.findChild(QtWidgets.QPushButton, 'tts_speak_button')
             self.tts_stop_button = mw.findChild(QtWidgets.QPushButton, 'tts_stop_button')
+            self.tts_audio_device_combo = mw.findChild(QtWidgets.QComboBox, 'tts_audio_device_combo')
+            self.tts_audio_device_refresh_button = mw.findChild(QtWidgets.QPushButton, 'tts_audio_device_refresh_button')
             self.tts_backend_combo = mw.findChild(QtWidgets.QComboBox, 'tts_backend_combo')
             self.tts_grpc_address = mw.findChild(QtWidgets.QLineEdit, 'tts_grpc_address')
             self.tts_monitor_checkbox = mw.findChild(QtWidgets.QCheckBox, 'tts_monitor_checkbox')
@@ -80,6 +82,7 @@ class TtsTranslateOperationsManager:
                 self.tts_grpc_address.setText(
                     config_manager.get('tts_translate.grpc_address', 'localhost:5100'))
             self._populate_online_voices(self._current_target_lang())
+            self._populate_audio_devices()
 
             # 信号连接（控件判空必须用 is not None：QComboBox 实现 __len__，空下拉框布尔值为 False）
             if self.tts_fetch_button is not None:
@@ -100,6 +103,10 @@ class TtsTranslateOperationsManager:
                 self.tts_grpc_address.editingFinished.connect(self._save_grpc_address)
             if self.tts_voice_combo is not None:
                 self.tts_voice_combo.currentTextChanged.connect(self._save_voice)
+            if self.tts_audio_device_combo is not None:
+                self.tts_audio_device_combo.currentIndexChanged.connect(self._on_audio_device_changed)
+            if self.tts_audio_device_refresh_button is not None:
+                self.tts_audio_device_refresh_button.clicked.connect(self._populate_audio_devices)
             if self.tts_device_path is not None:
                 self.tts_device_path.editingFinished.connect(self._save_device_path)
             if self.tts_monitor_checkbox is not None:
@@ -451,6 +458,7 @@ class TtsTranslateOperationsManager:
                 self._audio_output = QAudioOutput(self.main_window)
                 self._player.setAudioOutput(self._audio_output)
                 self._player.errorOccurred.connect(self._on_player_error)
+                self._apply_audio_device()
             self._player.stop()
             # 清空旧源再设新源：确保重新加载文件内容（同 URL 不会触发重载）
             self._player.setSource(QUrl())
@@ -469,6 +477,58 @@ class TtsTranslateOperationsManager:
         if self._player is not None:
             self._player.stop()
             self._append("已停止播放")
+
+    # ==================== 播放设备选择 ====================
+
+    def _populate_audio_devices(self):
+        """枚举系统音频输出设备填充下拉框，恢复配置中的选择（无则用系统默认）"""
+        if self.tts_audio_device_combo is None:
+            return
+        from PyQt6.QtMultimedia import QMediaDevices
+        from config_manager import config_manager
+        devices = QMediaDevices.audioOutputs()
+        default_dev = QMediaDevices.defaultAudioOutput()
+        saved_id = config_manager.get('tts_translate.audio_device_id', '')
+        # 赋初值前阻塞信号，避免触发选择回调级联
+        self.tts_audio_device_combo.blockSignals(True)
+        self.tts_audio_device_combo.clear()
+        select_idx = 0
+        for i, dev in enumerate(devices):
+            self.tts_audio_device_combo.addItem(dev.description(), bytes(dev.id()))
+            if bytes(dev.id()) == saved_id.encode('utf-8') or (
+                    not saved_id and default_dev is not None and dev.id() == default_dev.id()):
+                select_idx = i
+        if self.tts_audio_device_combo.count() > 0:
+            self.tts_audio_device_combo.setCurrentIndex(select_idx)
+        self.tts_audio_device_combo.blockSignals(False)
+
+    def _selected_audio_device(self):
+        """当前下拉框选中的音频输出设备（未选中/设备已移除时返回 None 用系统默认）"""
+        if self.tts_audio_device_combo is None or self.tts_audio_device_combo.count() == 0:
+            return None
+        from PyQt6.QtMultimedia import QMediaDevices
+        selected_id = self.tts_audio_device_combo.currentData()
+        for dev in QMediaDevices.audioOutputs():
+            if bytes(dev.id()) == selected_id:
+                return dev
+        return None
+
+    def _apply_audio_device(self):
+        """将选中设备应用到音频输出（播放器已创建时调用）"""
+        if self._audio_output is None:
+            return
+        dev = self._selected_audio_device()
+        if dev is not None:
+            self._audio_output.setDevice(dev)
+
+    def _on_audio_device_changed(self, _index):
+        """切换播放设备：立即应用并持久化（设备ID，重命名/重启后仍可恢复）"""
+        from config_manager import config_manager
+        self._apply_audio_device()
+        if self.tts_audio_device_combo is not None and self.tts_audio_device_combo.count() > 0:
+            device_id = bytes(self.tts_audio_device_combo.currentData() or b'').decode('utf-8', 'replace')
+            config_manager.set('tts_translate.audio_device_id', device_id)
+            self._append(f"播放设备已切换: {self.tts_audio_device_combo.currentText()}")
 
     # ==================== 后端与音色 ====================
 
