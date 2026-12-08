@@ -222,15 +222,18 @@ def _grpc_translate(text, source_lang, target_lang, address):
     """lopatnov/translate gRPC TranslateText"""
     pb2, pb2_grpc = _import_grpc_stubs()
     import grpc
-    with grpc.insecure_channel(address) as channel:
-        stub = pb2_grpc.TranslateServiceStub(channel)
-        request = pb2.TranslateTextRequest(
-            text=text,
-            source_language=_GRPC_LANG_MAP.get(source_lang, source_lang),
-            target_language=_GRPC_LANG_MAP.get(target_lang, target_lang),
-        )
-        response = stub.TranslateText(request, timeout=_GRPC_TIMEOUT)
-        return response.translated_text
+    try:
+        with grpc.insecure_channel(address) as channel:
+            stub = pb2_grpc.TranslateServiceStub(channel)
+            request = pb2.TranslateTextRequest(
+                text=text,
+                source_language=_GRPC_LANG_MAP.get(source_lang, source_lang),
+                target_language=_GRPC_LANG_MAP.get(target_lang, target_lang),
+            )
+            response = stub.TranslateText(request, timeout=_GRPC_TIMEOUT)
+            return response.translated_text
+    except grpc.RpcError as e:
+        raise RuntimeError(_format_grpc_error(e)) from e
 
 
 # ==================== TTS 合成 ====================
@@ -295,34 +298,58 @@ async def _edge_synthesize(text, voice, out_path):
     await communicate.save(out_path)
 
 
+def _format_grpc_error(e):
+    """将 gRPC 状态错误转为可读提示（保留服务端 details 并附处理建议）"""
+    code = e.code() if hasattr(e, 'code') else None
+    details = (e.details() if hasattr(e, 'details') else '') or str(e)
+    code_name = code.name if code is not None else 'UNKNOWN'
+    hints = {
+        'FAILED_PRECONDITION': '服务端模型或前置条件不满足（如 Piper 语音模型文件缺失），'
+                               '请检查服务端 appsettings.json 中的模型路径并补齐模型文件，或切换回在线后端',
+        'UNAVAILABLE': '无法连接 gRPC 服务，请检查服务是否已启动、地址端口是否正确',
+        'DEADLINE_EXCEEDED': 'gRPC 调用超时，请检查服务端负载或模型是否首次加载耗时过长',
+        'UNKNOWN': '服务端处理时抛异常（常见为翻译/检测模型文件缺失或损坏），'
+                   '请检查服务端 models 目录是否补齐 encoder/decoder onnx 等模型文件，或查看服务端控制台日志',
+    }
+    hint = hints.get(code_name, '')
+    msg = f"gRPC 调用失败 [{code_name}]: {details}"
+    return f"{msg}\n{hint}" if hint else msg
+
+
 def _grpc_synthesize(text, lang, voice, address):
     """lopatnov/translate gRPC SynthesizeSpeech，返回 wav 字节"""
     pb2, pb2_grpc = _import_grpc_stubs()
     import grpc
-    with grpc.insecure_channel(address) as channel:
-        stub = pb2_grpc.TranslateServiceStub(channel)
-        request = pb2.SynthesizeSpeechRequest(
-            text=text,
-            language=_GRPC_LANG_MAP.get(lang, lang),
-            voice=voice or '',
-            speed=1.0,
-        )
-        response = stub.SynthesizeSpeech(request, timeout=_GRPC_TIMEOUT)
-        if not response.audio_data:
-            raise RuntimeError("gRPC 服务返回空音频，请检查服务端 TTS 模型是否已配置")
-        return response.audio_data
+    try:
+        with grpc.insecure_channel(address) as channel:
+            stub = pb2_grpc.TranslateServiceStub(channel)
+            request = pb2.SynthesizeSpeechRequest(
+                text=text,
+                language=_GRPC_LANG_MAP.get(lang, lang),
+                voice=voice or '',
+                speed=1.0,
+            )
+            response = stub.SynthesizeSpeech(request, timeout=_GRPC_TIMEOUT)
+            if not response.audio_data:
+                raise RuntimeError("gRPC 服务返回空音频，请检查服务端 TTS 模型是否已配置")
+            return response.audio_data
+    except grpc.RpcError as e:
+        raise RuntimeError(_format_grpc_error(e)) from e
 
 
 def grpc_list_voices(address):
     """查询 lopatnov/translate 服务可用音色列表（GetCapabilities）"""
     pb2, pb2_grpc = _import_grpc_stubs()
     import grpc
-    with grpc.insecure_channel(address) as channel:
-        stub = pb2_grpc.TranslateServiceStub(channel)
-        response = stub.GetCapabilities(pb2.GetCapabilitiesRequest(), timeout=_HTTP_TIMEOUT)
-        if not response.tts_available:
-            raise RuntimeError("gRPC 服务未启用 TTS（tts_available=False），请检查服务端 Piper 模型配置")
-        return list(response.available_voices)
+    try:
+        with grpc.insecure_channel(address) as channel:
+            stub = pb2_grpc.TranslateServiceStub(channel)
+            response = stub.GetCapabilities(pb2.GetCapabilitiesRequest(), timeout=_HTTP_TIMEOUT)
+            if not response.tts_available:
+                raise RuntimeError("gRPC 服务未启用 TTS（tts_available=False），请检查服务端 Piper 模型配置")
+            return list(response.available_voices)
+    except grpc.RpcError as e:
+        raise RuntimeError(_format_grpc_error(e)) from e
 
 
 def _import_grpc_stubs():

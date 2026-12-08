@@ -27,6 +27,8 @@ urllib3>=1.26.0
 edge-tts>=6.1.0
 # grpcio: lopatnov/translate gRPC后端（可选，代码中延迟导入，缺失时在线后端仍可用）
 grpcio>=1.60.0
+# protobuf: gRPC stub（translate_pb2）运行时依赖，grpcio 本身不附带，必须显式安装
+protobuf>=4.25.0
 
 # ========== 字符编码检测 ==========
 chardet>=4.0.0

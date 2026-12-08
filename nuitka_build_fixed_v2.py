@@ -64,6 +64,14 @@ CONFIG = {
         "lxml",
     ],
 
+    # 需要整包包含的Python包（含全部子模块）
+    # tts_translate_grpc 为延迟导入的 gRPC stub 包，静态跟随不可靠，显式整包收录；
+    # google.protobuf 为其运行时依赖（translate_pb2 由 protoc 生成）
+    "include_packages": [
+        "Function_Moudle.tts_translate_grpc",
+        "google.protobuf",
+    ],
+
     # 需要排除的模块（减小体积和编译时间）
     "exclude_modules": [
         "matplotlib",
@@ -147,6 +155,10 @@ def get_nuitka_command(build_type="onefile"):
         pass
     for module in include_modules:
         cmd.append(f"--include-module={module}")
+
+    # 添加整包包含（含子模块，覆盖延迟导入的可选依赖包）
+    for package in CONFIG["include_packages"]:
+        cmd.append(f"--include-package={package}")
 
     # 添加排除模块
     for module in CONFIG["exclude_modules"]:
