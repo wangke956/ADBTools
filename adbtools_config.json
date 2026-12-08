@@ -84,6 +84,7 @@
     "grpc_address": "localhost:5100",
     "device_tts_path": "/data/user/0/com.saicmotor.voiceservice/files/mgvoice/auotest/tts",
     "monitor_interval": 3,
+    "mymemory_email": "",
     "voice_zh": "zh-CN-XiaoxiaoNeural",
     "voice_en": "en-US-AriaNeural"
   },

@@ -14,6 +14,7 @@
 import os
 import re
 import time
+import uuid
 import random
 import asyncio
 import tempfile
@@ -234,6 +235,25 @@ def _grpc_translate(text, source_lang, target_lang, address):
 
 # ==================== TTS 合成 ====================
 
+_LAST_OUTPUT_PATH = None  # 上一次合成的音频路径（供清理）
+
+
+def _fresh_output_path(out_dir, ext):
+    """生成唯一音频文件名并清理上一份
+
+    固定文件名会导致 QMediaPlayer 同 URL 缓存不重载、播放旧音频，
+    故每次合成使用唯一文件名；旧文件在播放器停止释放句柄后删除。
+    """
+    global _LAST_OUTPUT_PATH
+    out_path = os.path.join(out_dir, f'tts_output_{uuid.uuid4().hex[:8]}.{ext}')
+    if _LAST_OUTPUT_PATH and _LAST_OUTPUT_PATH != out_path:
+        try:
+            os.remove(_LAST_OUTPUT_PATH)
+        except OSError:
+            pass  # 旧文件仍被占用时跳过清理，不影响本次播放
+    _LAST_OUTPUT_PATH = out_path
+    return out_path
+
 def synthesize_to_file(text, lang, voice, out_dir=None):
     """合成语音并保存到本地文件，返回音频文件路径
 
@@ -253,7 +273,7 @@ def synthesize_to_file(text, lang, voice, out_dir=None):
     cfg = get_backend_config()
     if cfg['backend'] == 'grpc':
         audio_data = _grpc_synthesize(text, lang, voice, cfg['grpc_address'])
-        out_path = os.path.join(out_dir, 'tts_grpc_output.wav')
+        out_path = _fresh_output_path(out_dir, 'wav')
         with open(out_path, 'wb') as f:
             f.write(audio_data)
         return out_path
@@ -261,7 +281,7 @@ def synthesize_to_file(text, lang, voice, out_dir=None):
     # 在线后端：edge-tts 输出 mp3
     if not voice:
         voice = ONLINE_VOICES.get(lang, ONLINE_VOICES['en'])[0]
-    out_path = os.path.join(out_dir, 'tts_edge_output.mp3')
+    out_path = _fresh_output_path(out_dir, 'mp3')
     asyncio.run(_edge_synthesize(text, voice, out_path))
     if not os.path.isfile(out_path) or os.path.getsize(out_path) == 0:
         raise RuntimeError("edge-tts 合成失败：未生成有效音频文件")

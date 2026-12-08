@@ -423,9 +423,11 @@ class TtsTranslateOperationsManager:
 
         lang = self._current_target_lang()
         voice = self.tts_voice_combo.currentText().strip() if self.tts_voice_combo is not None else ''
-        # 先停止旧播放，避免合成覆盖同名音频文件时正在播放的旧音频异常
+        # 先停止旧播放并清空源：释放旧音频文件句柄，
+        # 避免合成写入时文件被占用，也避免播放器同 URL 缓存旧音频
         if self._player is not None:
             self._player.stop()
+            self._player.setSource(QUrl())
         try:
             from Function_Moudle.tts_translate_threads import TtsSynthesizeThread
             self.main_window.tts_synthesize_thread = TtsSynthesizeThread(
@@ -450,6 +452,8 @@ class TtsTranslateOperationsManager:
                 self._player.setAudioOutput(self._audio_output)
                 self._player.errorOccurred.connect(self._on_player_error)
             self._player.stop()
+            # 清空旧源再设新源：确保重新加载文件内容（同 URL 不会触发重载）
+            self._player.setSource(QUrl())
             self._player.setSource(QUrl.fromLocalFile(audio_path))
             self._player.play()
             self._append(f"正在PC端播放: {audio_path}")
