@@ -3,12 +3,13 @@
 u2重新初始化进度对话框 - 显示uiautomator2重新初始化的进度
 """
 
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTextEdit, 
-                             QPushButton, QLabel, QProgressBar)
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QFont, QTextCursor
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
+from PyQt6 import uic
 from logger_manager import get_logger
-from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE, SUCCESS_STYLE, ERROR_STYLE
+from app_paths import find_resource
+from Function_Moudle.dialog_styles import apply_dialog_style, SUCCESS_STYLE, ERROR_STYLE
 
 logger = get_logger("ADBTools.U2ReinitDialog")
 
@@ -38,46 +39,9 @@ class U2ReinitDialog(QDialog):
         logger.info("u2重新初始化对话框已创建")
     
     def _init_ui(self):
-        """初始化UI"""
-        layout = QVBoxLayout()
-        layout.setSpacing(10)
-        layout.setContentsMargins(20, 20, 20, 20)
-        
-        # 标题
-        title_label = QLabel("uiautomator2 重新初始化")
-        title_label.setStyleSheet(TITLE_LABEL_STYLE)
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title_label)
-        
-        # 进度显示区域
-        self.progress_text = QTextEdit()
-        self.progress_text.setReadOnly(True)
-        self.progress_text.setMaximumHeight(250)
-        self.progress_text.setFont(QFont("Consolas", 9))
-        layout.addWidget(self.progress_text)
-        
-        # 进度条
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setRange(0, 0)  # 不确定进度
-        self.progress_bar.setTextVisible(False)
-        layout.addWidget(self.progress_bar)
-        
-        # 状态标签
-        self.status_label = QLabel("准备开始...")
-        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.status_label)
-        
-        # 按钮区域
-        button_layout = QHBoxLayout()
-        
-        self.close_button = QPushButton("关闭")
-        self.close_button.setEnabled(False)
+        """初始化UI（UI 结构定义在 u2_reinit_dialog.ui）"""
+        uic.loadUi(find_resource('u2_reinit_dialog.ui'), self)
         self.close_button.clicked.connect(self.close)
-        button_layout.addStretch()
-        button_layout.addWidget(self.close_button)
-        
-        layout.addLayout(button_layout)
-        self.setLayout(layout)
     
     def add_progress(self, message):
         """

@@ -4,11 +4,12 @@
 
 import os
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
-    QPushButton, QLabel, QFileDialog, QMessageBox, QAbstractItemView
+    QDialog, QListWidgetItem, QFileDialog, QMessageBox
 )
 from PyQt6.QtCore import Qt
-from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE
+from PyQt6 import uic
+from app_paths import find_resource
+from Function_Moudle.dialog_styles import apply_dialog_style
 
 
 class ApkMultiSelectDialog(QDialog):
@@ -16,6 +17,7 @@ class ApkMultiSelectDialog(QDialog):
     
     def __init__(self, parent, folder_path, title="选择APK文件"):
         super().__init__(parent)
+        self._dialog_title = title
         self.setWindowTitle(title)
         self.resize(600, 400)
         self.selected_files = []
@@ -30,55 +32,24 @@ class ApkMultiSelectDialog(QDialog):
         self._init_ui()
     
     def _init_ui(self):
-        """初始化UI"""
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-        layout.setContentsMargins(15, 15, 15, 15)
-        
-        # 标签
-        title_label = QLabel(f"从 {len(self.apk_files)} 个APK文件中选择:")
-        title_label.setStyleSheet(TITLE_LABEL_STYLE)
-        layout.addWidget(title_label)
-        
-        # 文件列表
-        self.file_list = QListWidget(self)
-        self.file_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        
+        """初始化UI（UI 结构定义在 apk_select_dialog.ui）"""
+        uic.loadUi(find_resource('apk_select_dialog.ui'), self)
+        # loadUi 会重置窗口标题，恢复调用方自定义标题
+        self.setWindowTitle(self._dialog_title)
+
+        # 标题计数与 APK 条目运行时填充
+        self.title_label.setText(f"从 {len(self.apk_files)} 个APK文件中选择:")
         for apk_file in self.apk_files:
             item = QListWidgetItem(apk_file)
             item.setCheckState(Qt.CheckState.Unchecked)
             self.file_list.addItem(item)
-        
-        layout.addWidget(self.file_list)
-        
-        # 按钮布局
-        button_layout = QHBoxLayout()
-        button_layout.setSpacing(8)
-        
-        select_all_btn = QPushButton("全选")
-        select_all_btn.clicked.connect(self._select_all)
-        button_layout.addWidget(select_all_btn)
-        
-        invert_btn = QPushButton("反选")
-        invert_btn.clicked.connect(self._invert_selection)
-        button_layout.addWidget(invert_btn)
-        
-        clear_btn = QPushButton("清空")
-        clear_btn.clicked.connect(self._clear_selection)
-        button_layout.addWidget(clear_btn)
-        
-        button_layout.addStretch()
-        
-        confirm_btn = QPushButton("确认")
-        confirm_btn.clicked.connect(self.accept)
-        button_layout.addWidget(confirm_btn)
-        
-        cancel_btn = QPushButton("取消")
-        cancel_btn.clicked.connect(self.reject)
-        button_layout.addWidget(cancel_btn)
-        
-        layout.addLayout(button_layout)
-        self.setLayout(layout)
+
+        # 按钮信号连接
+        self.select_all_btn.clicked.connect(self._select_all)
+        self.invert_btn.clicked.connect(self._invert_selection)
+        self.clear_btn.clicked.connect(self._clear_selection)
+        self.confirm_btn.clicked.connect(self.accept)
+        self.cancel_btn.clicked.connect(self.reject)
     
     def _select_all(self):
         """全选"""

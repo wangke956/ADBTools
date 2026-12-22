@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ErrorHelpDialog</class>
+ <widget class="QDialog" name="ErrorHelpDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>600</width>
+    <height>420</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>600</width>
+    <height>0</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>帮助信息</string>
+  </property>
+  <layout class="QVBoxLayout" name="main_layout">
+   <item>
+    <widget class="QTextEdit" name="help_text">
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="plainText">
+      <string>
+常见问题解决方法：
+
+1. 设备连接问题：
+   - 检查USB连接线是否正常
+   - 确保设备已开启USB调试
+   - 尝试重新安装ADB驱动
+
+2. 权限问题：
+   - 确保ADB有足够权限
+   - 尝试使用管理员权限运行程序
+
+3. 网络问题：
+   - 检查网络连接
+   - 确保防火墙未阻止连接
+
+4. 文件操作问题：
+   - 检查文件路径是否正确
+   - 确保有足够的文件访问权限
+
+如果问题仍然存在，请查看详细日志文件获取更多信息。
+        </string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="ok_button">
+     <property name="text">
+      <string>确定</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

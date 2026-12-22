@@ -554,25 +554,12 @@ class TransferProgressDialog(QDialog):
 
     def __init__(self, parent=None, title="传输中"):
         super().__init__(parent)
-        from PyQt6.QtWidgets import QVBoxLayout
-        self.setWindowTitle(title)
-        self.setMinimumWidth(430)
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)
-        layout = QVBoxLayout(self)
-
-        self.fileLabel = QLabel("准备中...")
-        self.fileLabel.setWordWrap(True)
-        self.progressBar = QProgressBar()
-        self.progressBar.setRange(0, 100)
-        self.progressBar.setValue(0)
-        self.detailLabel = QLabel("")
-        self.cancelBtn = QPushButton("取消")
+        # 静态布局定义在 transfer_progress_dialog.ui
+        from app_paths import find_resource
+        uic.loadUi(find_resource('transfer_progress_dialog.ui'), self)
+        self.setWindowTitle(title)
         self.cancelBtn.clicked.connect(self._on_cancel)
-
-        layout.addWidget(self.fileLabel)
-        layout.addWidget(self.progressBar)
-        layout.addWidget(self.detailLabel)
-        layout.addWidget(self.cancelBtn, alignment=Qt.AlignmentFlag.AlignRight)
 
         self._file_size = 0
         self._start_time = time.time()
@@ -1450,101 +1437,9 @@ class FileManagerDialog(QDialog):
                 self._device_monitor_timer.start(8000)
     
     def _init_device_controls(self):
-        """初始化独立的设备管理控件"""
-        # 创建设备管理工具栏
-        from PyQt6.QtWidgets import QHBoxLayout, QLabel, QComboBox, QPushButton, QCheckBox
-        
-        # 查找主布局（假设UI文件中有centralWidget或类似容器）
-        try:
-            # 尝试获取主布局，如果没有则创建一个新的垂直布局
-            if hasattr(self, 'centralWidget') and self.centralWidget():
-                main_layout = self.centralWidget().layout()
-                if not main_layout:
-                    from PyQt6.QtWidgets import QVBoxLayout
-                    main_layout = QVBoxLayout(self.centralWidget())
-                    self.centralWidget().setLayout(main_layout)
-            else:
-                # 如果没有centralWidget，直接在对话框上创建布局
-                main_layout = self.layout()
-                if not main_layout:
-                    from PyQt6.QtWidgets import QVBoxLayout
-                    main_layout = QVBoxLayout(self)
-                    self.setLayout(main_layout)
-        except:
-            # 如果以上都失败，跳过设备控件初始化
-            logger.warning("无法初始化设备管理控件")
-            return
-        
-        # 创建设备管理工具栏
-        device_toolbar = QHBoxLayout()
-        device_toolbar.setSpacing(10)
-        device_toolbar.setContentsMargins(10, 10, 10, 5)
-        
-        # 刷新设备按钮
-        self.fm_refresh_button = QPushButton("🔄 刷新设备")
-        self.fm_refresh_button.setToolTip("重新扫描adb设备")
-        self.fm_refresh_button.setFixedWidth(110)  # 【修改此处】“刷新设备”按钮宽度(px)
-        device_toolbar.addWidget(self.fm_refresh_button)
-        
-        # 设备下拉框（纯下拉选择，不可编辑，支持历史记录）
-        self.fm_device_combo = QComboBox()
-        self.fm_device_combo.setEditable(False)
-        self.fm_device_combo.setMinimumWidth(400)  # 【修改此处】设备下拉框最小宽度(px)
-        self.fm_device_combo.setToolTip("选择设备序列号（自动记住最近连接过的设备）")
-        device_toolbar.addWidget(self.fm_device_combo, 1)  # 下拉框弹性拉伸占满剩余空间
-        
-        # U2模式复选框
-        self.fm_u2_mode_check = QCheckBox("U2模式")
-        # 设置字体大小
-        self.fm_u2_mode_check.setStyleSheet("font-size: 18px;")
-        self.fm_u2_mode_check.setToolTip("使用uiautomator2连接（需要设备已安装u2服务）")
-        device_toolbar.addWidget(self.fm_u2_mode_check)
-        
-        # 弹性空白：将连接状态标签推到右侧，与U2复选框视觉分离
-        device_toolbar.addStretch(1)
-        
-        # 连接状态标签（独立显示，靠右）
-        self.fm_status_label = QLabel("未连接")
-        # 【修改此处】font-size: 14px - 设备管理工具栏状态标签字体大小(px)
-        self.fm_status_label.setStyleSheet("color: #909090; font-size: 14px;")
-        device_toolbar.addWidget(self.fm_status_label)
-        
+        """初始化设备管理控件（工具栏静态结构已定义在 file_manager_ui.ui 顶部）"""
         # 加载设备历史记录到下拉框
         self._load_device_history()
-        
-        # 将设备工具栏插入到主布局顶部
-        main_layout.insertLayout(0, device_toolbar)
-        
-        # ============================================
-        # 设备管理工具栏按钮样式设置
-        # 包括：“刷新设备”、“同步主窗口”等按钮
-        # ============================================
-        fm_button_style = """
-            QPushButton {
-                background-color: #2c3e50;
-                color: #ffffff;
-                border: 1px solid #34495e;
-                border-radius: 4px;
-                padding: 8px 15px;          /* 【修改此处】内边距：上下8px 左右15px */
-                font-size: 15px;            /* 【修改此处】设备管理按钮字体大小(px) */
-                font-weight: bold;
-                min-width: 90px;            /* 【修改此处】最小宽度(px) */
-                min-height: 24px;           /* 【修改此处】最小高度(px) */
-            }
-            QPushButton:hover {
-                background-color: #34495e;
-                border: 1px solid #5a6c7d;
-            }
-            QPushButton:pressed {
-                background-color: #1a252f;
-                border: 1px solid #2c3e50;
-            }
-        """
-        if hasattr(self, 'fm_refresh_button'):
-            self.fm_refresh_button.setStyleSheet(fm_button_style)
-        if hasattr(self, 'fm_sync_button'):
-            self.fm_sync_button.setStyleSheet(fm_button_style)
-        
         logger.info("设备管理控件初始化完成")
     
     def _load_device_history(self):
@@ -2004,23 +1899,18 @@ class FileManagerDialog(QDialog):
         self.localTree.setStyleSheet(tree_style)
 
         # ============================================
-        # 显示隐藏文件复选框（面板标题栏右侧）
+        # 显示隐藏文件复选框（静态控件已定义在 file_manager_ui.ui）
         # ============================================
-        from PyQt6.QtWidgets import QCheckBox
         from config_manager import config_manager
-        self.showHiddenDeviceCheck = QCheckBox("显示隐藏文件")
-        self.showHiddenDeviceCheck.setToolTip("显示以 . 开头的隐藏文件（如 .android）")
+        self.showHiddenDeviceCheck.blockSignals(True)
         self.showHiddenDeviceCheck.setChecked(config_manager.get('file_manager.device_show_hidden', False))
+        self.showHiddenDeviceCheck.blockSignals(False)
         self.showHiddenDeviceCheck.stateChanged.connect(self._on_show_hidden_device_changed)
-        if hasattr(self, 'gridLayout'):
-            self.gridLayout.addWidget(self.showHiddenDeviceCheck, 0, 6)
 
-        self.showHiddenLocalCheck = QCheckBox("显示隐藏文件")
-        self.showHiddenLocalCheck.setToolTip("显示以 . 开头的隐藏文件（如 .gitignore）")
+        self.showHiddenLocalCheck.blockSignals(True)
         self.showHiddenLocalCheck.setChecked(config_manager.get('file_manager.local_show_hidden', False))
+        self.showHiddenLocalCheck.blockSignals(False)
         self.showHiddenLocalCheck.stateChanged.connect(self._on_show_hidden_local_changed)
-        if hasattr(self, 'localHeaderLayout'):
-            self.localHeaderLayout.insertWidget(self.localHeaderLayout.count() - 1, self.showHiddenLocalCheck)
 
     def _on_show_hidden_device_changed(self, state):
         """设备侧隐藏文件开关"""
@@ -3792,62 +3682,25 @@ class FileManagerDialog(QDialog):
     
     def _chmod_item(self, file_info):
         """修改文件权限"""
-        from PyQt6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QMessageBox
+        from PyQt6.QtWidgets import QDialog, QMessageBox
         
-        # 创建权限管理对话框
+        # 创建权限管理对话框（静态布局定义在 chmod_dialog.ui）
         dialog = QDialog(self)
+        from app_paths import find_resource
+        uic.loadUi(find_resource('chmod_dialog.ui'), dialog)
         dialog.setWindowTitle(f"权限管理 - {file_info['name']}")
-        dialog.setMinimumWidth(400)
         
-        layout = QVBoxLayout(dialog)
-        
-        # 当前权限显示
+        # 当前权限显示（运行时数据）
         current_perm = file_info.get('permissions', '???')
-        layout.addWidget(QLabel(f"当前权限: <b>{current_perm}</b>"))
+        dialog.current_perm_label.setText(f"当前权限: <b>{current_perm}</b>")
         
-        # 权限输入
-        perm_layout = QHBoxLayout()
-        perm_layout.addWidget(QLabel("新权限 (如: 755):"))
-        perm_edit = QLineEdit()
-        perm_edit.setPlaceholderText("输入权限值 (数字或符号模式)")
-        perm_layout.addWidget(perm_edit, 1)
-        layout.addLayout(perm_layout)
-        
-        # 常用权限预设
-        presets_layout = QHBoxLayout()
-        presets_layout.addWidget(QLabel("常用权限:"))
-        
-        common_perms = [
-            ("755", "所有者读写执行，组和其他读执行"),
-            ("777", "所有人读写执行"),
-            ("644", "所有者读写，组和其他只读"),
-            ("600", "只有所有者读写"),
-            ("700", "只有所有者读写执行"),
-            ("775", "所有者和组读写执行，其他读执行")
-        ]
-        
-        for perm, desc in common_perms:
-            btn = QPushButton(perm)
-            btn.setToolTip(desc)
-            btn.clicked.connect(lambda checked, p=perm: perm_edit.setText(p))
-            presets_layout.addWidget(btn)
-        
-        layout.addLayout(presets_layout)
-        
-        # 说明
-        layout.addWidget(QLabel("<small>数字权限解释:<br>"
-                               "第一位: 特殊权限<br>"
-                               "第二位: 所有者权限 (4=读, 2=写, 1=执行)<br>"
-                               "第三位: 组权限<br>"
-                               "第四位: 其他用户权限</small>"))
-        
-        # 按钮布局
-        btn_layout = QHBoxLayout()
-        btn_ok = QPushButton("确定")
-        btn_cancel = QPushButton("取消")
+        # 常用权限预设按钮：点击填入输入框（按钮与tooltip已写入 .ui）
+        for perm in ("755", "777", "644", "600", "700", "775"):
+            btn = getattr(dialog, f"perm_{perm}_btn")
+            btn.clicked.connect(lambda checked, p=perm: dialog.perm_edit.setText(p))
         
         def on_ok():
-            permissions = perm_edit.text().strip()
+            permissions = dialog.perm_edit.text().strip()
             if not permissions:
                 QMessageBox.warning(dialog, "输入错误", "请输入权限值")
                 return
@@ -3864,12 +3717,8 @@ class FileManagerDialog(QDialog):
             
             dialog.accept()
         
-        btn_ok.clicked.connect(on_ok)
-        btn_cancel.clicked.connect(dialog.reject)
-        
-        btn_layout.addWidget(btn_ok)
-        btn_layout.addWidget(btn_cancel)
-        layout.addLayout(btn_layout)
+        dialog.btn_ok.clicked.connect(on_ok)
+        dialog.btn_cancel.clicked.connect(dialog.reject)
         
         dialog.exec()
     
@@ -4176,49 +4025,21 @@ class TextPreviewDialog(QDialog):
         self.d = d
         self.write_thread = None
         
-        self.setWindowTitle(f"编辑: {file_name}")
-        self.setMinimumSize(700, 500)
-        self.resize(900, 600)
         apply_dialog_style(self)
         
-        from PyQt6.QtWidgets import QVBoxLayout, QHBoxLayout
-        layout = QVBoxLayout(self)
+        # 静态布局定义在 text_editor_dialog.ui
+        from app_paths import find_resource
+        uic.loadUi(find_resource('text_editor_dialog.ui'), self)
+        self.setWindowTitle(f"编辑: {file_name}")
         
-        # 文件路径显示
-        path_label = QLabel(f"📄 {file_path}")
-        path_label.setStyleSheet("color: #5a9bd5; font-size: 11px;")
-        layout.addWidget(path_label)
-        
-        # 文本编辑器
-        self.text_edit = QTextEdit()
+        # 运行时数据填充
+        self.path_label.setText(f"📄 {file_path}")
         self.text_edit.setPlainText(content)
-        self.text_edit.setFontFamily("Consolas")
-        self.text_edit.setFontPointSize(10)
-        layout.addWidget(self.text_edit, 1)
         
-        # 状态栏
-        self.status_label = QLabel("就绪")
-        self.status_label.setStyleSheet("color: #909090;")
-        layout.addWidget(self.status_label)
-        
-        # 按钮
-        btn_layout = QHBoxLayout()
-        
-        btn_save = QPushButton("💾 保存")
-        btn_save.clicked.connect(self._save_file)
-        btn_layout.addWidget(btn_save)
-        
-        btn_save_as = QPushButton("💾 另存为...")
-        btn_save_as.clicked.connect(self._save_as)
-        btn_layout.addWidget(btn_save_as)
-        
-        btn_layout.addStretch()
-        
-        btn_cancel = QPushButton("关闭")
-        btn_cancel.clicked.connect(self.close)
-        btn_layout.addWidget(btn_cancel)
-        
-        layout.addLayout(btn_layout)
+        # 按钮信号
+        self.btn_save.clicked.connect(self._save_file)
+        self.btn_save_as.clicked.connect(self._save_as)
+        self.btn_cancel.clicked.connect(self.close)
     
     def _save_file(self):
         """保存文件"""
@@ -4277,49 +4098,21 @@ class LocalTextEditorDialog(QDialog):
         self.file_name = file_name
         self.original_content = content
         
-        self.setWindowTitle(f"编辑: {file_name}")
-        self.setMinimumSize(700, 500)
-        self.resize(900, 600)
         apply_dialog_style(self)
         
-        from PyQt6.QtWidgets import QVBoxLayout, QHBoxLayout
-        layout = QVBoxLayout(self)
+        # 静态布局定义在 text_editor_dialog.ui（与设备端预览编辑器共用）
+        from app_paths import find_resource
+        uic.loadUi(find_resource('text_editor_dialog.ui'), self)
+        self.setWindowTitle(f"编辑: {file_name}")
         
-        # 文件路径显示
-        path_label = QLabel(f"📄 {file_path}")
-        path_label.setStyleSheet("color: #5a9bd5; font-size: 11px;")
-        layout.addWidget(path_label)
-        
-        # 文本编辑器
-        self.text_edit = QTextEdit()
+        # 运行时数据填充
+        self.path_label.setText(f"📄 {file_path}")
         self.text_edit.setPlainText(content)
-        self.text_edit.setFontFamily("Consolas")
-        self.text_edit.setFontPointSize(10)
-        layout.addWidget(self.text_edit, 1)
         
-        # 状态栏
-        self.status_label = QLabel("就绪")
-        self.status_label.setStyleSheet("color: #909090;")
-        layout.addWidget(self.status_label)
-        
-        # 按钮
-        btn_layout = QHBoxLayout()
-        
-        btn_save = QPushButton("💾 保存")
-        btn_save.clicked.connect(self._save_file)
-        btn_layout.addWidget(btn_save)
-        
-        btn_save_as = QPushButton("💾 另存为...")
-        btn_save_as.clicked.connect(self._save_as)
-        btn_layout.addWidget(btn_save_as)
-        
-        btn_layout.addStretch()
-        
-        btn_cancel = QPushButton("关闭")
-        btn_cancel.clicked.connect(self.close)
-        btn_layout.addWidget(btn_cancel)
-        
-        layout.addLayout(btn_layout)
+        # 按钮信号
+        self.btn_save.clicked.connect(self._save_file)
+        self.btn_save_as.clicked.connect(self._save_as)
+        self.btn_cancel.clicked.connect(self.close)
     
     def _save_file(self):
         """保存文件"""

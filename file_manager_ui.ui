@@ -21,6 +21,120 @@
   </property>
   <layout class="QVBoxLayout" name="mainLayout">
    <item>
+    <layout class="QHBoxLayout" name="deviceToolbarLayout">
+     <property name="spacing">
+      <number>10</number>
+     </property>
+     <property name="leftMargin">
+      <number>10</number>
+     </property>
+     <property name="topMargin">
+      <number>10</number>
+     </property>
+     <property name="rightMargin">
+      <number>10</number>
+     </property>
+     <property name="bottomMargin">
+      <number>5</number>
+     </property>
+     <item>
+      <widget class="QPushButton" name="fm_refresh_button">
+       <property name="minimumSize">
+        <size>
+         <width>110</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>110</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>重新扫描adb设备</string>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+    background-color: #2c3e50;
+    color: #ffffff;
+    border: 1px solid #34495e;
+    border-radius: 4px;
+    padding: 8px 15px;
+    font-size: 15px;
+    font-weight: bold;
+    min-width: 90px;
+    min-height: 24px;
+}
+QPushButton:hover {
+    background-color: #34495e;
+    border: 1px solid #5a6c7d;
+}
+QPushButton:pressed {
+    background-color: #1a252f;
+    border: 1px solid #2c3e50;
+}</string>
+       </property>
+       <property name="text">
+        <string>🔄 刷新设备</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="fm_device_combo">
+       <property name="minimumSize">
+        <size>
+         <width>400</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>选择设备序列号（自动记住最近连接过的设备）</string>
+       </property>
+       <property name="editable">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="fm_u2_mode_check">
+       <property name="toolTip">
+        <string>使用uiautomator2连接（需要设备已安装u2服务）</string>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 18px;</string>
+       </property>
+       <property name="text">
+        <string>U2模式</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="fmToolbarSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="fm_status_label">
+       <property name="styleSheet">
+        <string notr="true">color: #909090; font-size: 14px;</string>
+       </property>
+       <property name="text">
+        <string>未连接</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <layout class="QVBoxLayout" name="pathAreaLayout">
      <property name="spacing">
       <number>4</number>
@@ -165,6 +279,16 @@
            </property>
           </spacer>
          </item>
+         <item row="0" column="6">
+          <widget class="QCheckBox" name="showHiddenDeviceCheck">
+           <property name="toolTip">
+            <string>显示以 . 开头的隐藏文件（如 .android）</string>
+           </property>
+           <property name="text">
+            <string>显示隐藏文件</string>
+           </property>
+          </widget>
+         </item>
         </layout>
        </item>
        <item>
@@ -249,6 +373,16 @@
           <widget class="QPushButton" name="btnNewLocal">
            <property name="text">
             <string>📁 新建</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="showHiddenLocalCheck">
+           <property name="toolTip">
+            <string>显示以 . 开头的隐藏文件（如 .gitignore）</string>
+           </property>
+           <property name="text">
+            <string>显示隐藏文件</string>
            </property>
           </widget>
          </item>

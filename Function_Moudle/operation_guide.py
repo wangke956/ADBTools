@@ -1,8 +1,9 @@
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
-                             QPushButton, QTextEdit, QProgressBar)
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QFont
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtCore import Qt
+from PyQt6 import uic
 from typing import List, Dict, Any, Optional
+
+from app_paths import find_resource
 
 
 class GuideStep:
@@ -25,64 +26,18 @@ class OperationGuide(QDialog):
         self._init_ui()
     
     def _init_ui(self):
-        """初始化UI"""
-        self.setWindowTitle("操作引导")
-        self.setMinimumWidth(600)
-        self.setMinimumHeight(400)
+        """初始化UI（UI 结构定义在 operation_guide.ui）"""
+        uic.loadUi(find_resource('operation_guide.ui'), self)
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowType.WindowContextHelpButtonHint)
-        
-        # 主布局
-        main_layout = QVBoxLayout()
-        
-        # 标题
-        self.title_label = QLabel()
-        title_font = QFont()
-        title_font.setBold(True)
-        title_font.setPointSize(16)
-        self.title_label.setFont(title_font)
-        main_layout.addWidget(self.title_label)
-        
-        # 进度条
-        self.progress_bar = QProgressBar()
-        main_layout.addWidget(self.progress_bar)
-        
-        # 描述
-        self.description_text = QTextEdit()
-        self.description_text.setReadOnly(True)
-        self.description_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
-        main_layout.addWidget(self.description_text)
-        
-        # 提示信息
-        self.tips_text = QTextEdit()
-        self.tips_text.setReadOnly(True)
-        self.tips_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
+
+        # 初始可见性运行时控制（提示区与完成按钮默认隐藏）
         self.tips_text.setVisible(False)
-        main_layout.addWidget(self.tips_text)
-        
-        # 按钮布局
-        button_layout = QHBoxLayout()
-        
-        # 上一步按钮
-        self.prev_button = QPushButton("上一步")
-        self.prev_button.clicked.connect(self._previous_step)
-        button_layout.addWidget(self.prev_button)
-        
-        # 下一步按钮
-        self.next_button = QPushButton("下一步")
-        self.next_button.clicked.connect(self._next_step)
-        button_layout.addWidget(self.next_button)
-        
-        # 完成按钮
-        self.finish_button = QPushButton("完成")
-        self.finish_button.clicked.connect(self.accept)
         self.finish_button.setVisible(False)
-        button_layout.addWidget(self.finish_button)
-        
-        button_layout.addStretch()
-        
-        main_layout.addLayout(button_layout)
-        
-        self.setLayout(main_layout)
+
+        # 按钮信号连接
+        self.prev_button.clicked.connect(self._previous_step)
+        self.next_button.clicked.connect(self._next_step)
+        self.finish_button.clicked.connect(self.accept)
     
     def add_step(self, title: str, description: str, tips: Optional[str] = None) -> None:
         """添加引导步骤"""
@@ -151,50 +106,10 @@ class QuickGuide(QDialog):
         self._init_ui()
     
     def _init_ui(self):
-        """初始化UI"""
-        self.setWindowTitle("快速入门")
-        self.setMinimumWidth(500)
+        """初始化UI（UI 结构与静态欢迎文本定义在 quick_guide.ui）"""
+        uic.loadUi(find_resource('quick_guide.ui'), self)
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowCloseButtonHint)
-        
-        # 主布局
-        layout = QVBoxLayout()
-        
-        # 标题
-        title_label = QLabel("欢迎使用ADBTools！")
-        title_font = QFont()
-        title_font.setBold(True)
-        title_font.setPointSize(16)
-        title_label.setFont(title_font)
-        layout.addWidget(title_label)
-        
-        # 内容
-        content_text = QTextEdit()
-        content_text.setReadOnly(True)
-        content_text.setPlainText("""
-ADBTools 是一个强大的Android设备管理工具，主要功能包括：
-
-📱 设备管理：连接、刷新、重启设备
-📦 应用管理：安装、卸载、停止应用
-📁 文件管理：拉取文件、截图、日志
-🔧 系统工具：获取Root权限、设置日期时间
-🎮 VR功能：VR环境切换、网络检查
-⚙️ 项目功能：批量安装、版本验证
-
-入门指南：
-1. 点击"刷新设备"按钮连接设备
-2. 在设备列表中选择设备
-3. 使用各个功能模块进行操作
-
-查看更多详细帮助，请点击菜单"帮助"。
-        """)
-        layout.addWidget(content_text)
-        
-        # 按钮
-        ok_button = QPushButton("我知道了")
-        ok_button.clicked.connect(self.accept)
-        layout.addWidget(ok_button)
-        
-        self.setLayout(layout)
+        self.ok_button.clicked.connect(self.accept)
 
 
 def show_quick_guide(parent) -> None:

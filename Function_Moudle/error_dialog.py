@@ -1,9 +1,11 @@
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
-                             QTextEdit, QPushButton, QMessageBox)
-from PyQt6.QtCore import Qt, QSize
-from PyQt6.QtGui import QFont, QPixmap, QIcon
+from PyQt6.QtWidgets import QDialog, QMessageBox
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPixmap
+from PyQt6 import uic
 from enum import Enum
 from typing import Optional
+
+from app_paths import find_resource
 
 
 class ErrorLevel(Enum):
@@ -22,64 +24,14 @@ class ErrorDialog(QDialog):
         self._init_ui()
     
     def _init_ui(self):
-        """初始化UI"""
-        self.setWindowTitle("操作提示")
-        self.setMinimumWidth(500)
-        self.setMinimumHeight(300)
+        """初始化UI（UI 结构定义在 error_dialog.ui）"""
+        uic.loadUi(find_resource('error_dialog.ui'), self)
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowType.WindowContextHelpButtonHint)
-        
-        # 主布局
-        main_layout = QVBoxLayout()
-        
-        # 图标和标题布局
-        header_layout = QHBoxLayout()
-        
-        # 图标
-        self.icon_label = QLabel()
-        self.icon_label.setFixedSize(48, 48)
-        header_layout.addWidget(self.icon_label)
-        
-        # 标题
-        self.title_label = QLabel()
-        title_font = QFont()
-        title_font.setBold(True)
-        title_font.setPointSize(14)
-        self.title_label.setFont(title_font)
-        header_layout.addWidget(self.title_label)
-        
-        header_layout.addStretch()
-        main_layout.addLayout(header_layout)
-        
-        # 详细信息
-        self.details_text = QTextEdit()
-        self.details_text.setReadOnly(True)
-        self.details_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
-        main_layout.addWidget(self.details_text)
-        
-        # 按钮布局
-        button_layout = QHBoxLayout()
-        
-        # 帮助按钮
-        self.help_button = QPushButton("查看帮助")
+
+        # 按钮信号连接
         self.help_button.clicked.connect(self._show_help)
-        button_layout.addWidget(self.help_button)
-        
-        # 复制按钮
-        self.copy_button = QPushButton("复制错误信息")
         self.copy_button.clicked.connect(self._copy_to_clipboard)
-        button_layout.addWidget(self.copy_button)
-        
-        button_layout.addStretch()
-        
-        # 确定按钮
-        self.ok_button = QPushButton("确定")
-        self.ok_button.setDefault(True)
         self.ok_button.clicked.connect(self.accept)
-        button_layout.addWidget(self.ok_button)
-        
-        main_layout.addLayout(button_layout)
-        
-        self.setLayout(main_layout)
     
     def show_error(self, title: str, message: str, details: Optional[str] = None, 
                    level: ErrorLevel = ErrorLevel.ERROR):
@@ -126,45 +78,10 @@ class ErrorDialog(QDialog):
             self.icon_label.setPixmap(pixmap.scaled(48, 48, Qt.AspectRatioMode.KeepAspectRatio))
     
     def _show_help(self):
-        """显示帮助信息"""
+        """显示帮助信息（UI 结构与静态帮助文本定义在 error_help_dialog.ui）"""
         help_dialog = QDialog(self)
-        help_dialog.setWindowTitle("帮助信息")
-        help_dialog.setMinimumWidth(600)
-        
-        layout = QVBoxLayout()
-        
-        help_text = QTextEdit()
-        help_text.setReadOnly(True)
-        help_text.setPlainText("""
-常见问题解决方法：
-
-1. 设备连接问题：
-   - 检查USB连接线是否正常
-   - 确保设备已开启USB调试
-   - 尝试重新安装ADB驱动
-
-2. 权限问题：
-   - 确保ADB有足够权限
-   - 尝试使用管理员权限运行程序
-
-3. 网络问题：
-   - 检查网络连接
-   - 确保防火墙未阻止连接
-
-4. 文件操作问题：
-   - 检查文件路径是否正确
-   - 确保有足够的文件访问权限
-
-如果问题仍然存在，请查看详细日志文件获取更多信息。
-        """)
-        
-        layout.addWidget(help_text)
-        
-        ok_button = QPushButton("确定")
-        ok_button.clicked.connect(help_dialog.accept)
-        layout.addWidget(ok_button)
-        
-        help_dialog.setLayout(layout)
+        uic.loadUi(find_resource('error_help_dialog.ui'), help_dialog)
+        help_dialog.ok_button.clicked.connect(help_dialog.accept)
         help_dialog.exec()
     
     def _copy_to_clipboard(self):

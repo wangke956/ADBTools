@@ -11,12 +11,14 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                              QInputDialog, QDialogButtonBox)
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QThread, QSize
 from PyQt6.QtGui import QFont, QColor, QBrush
+from PyQt6 import uic
 import os
 import sys
 import json
 import copy
 from datetime import datetime
 
+from app_paths import find_resource
 from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE
 
 try:
@@ -59,94 +61,46 @@ class EnhancedConfigDialog(QDialog):
         self.connect_signals()
     
     def init_ui(self):
-        """初始化UI"""
-        main_layout = QVBoxLayout()
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(15, 15, 15, 15)
-        
-        # 创建主分割器
-        splitter = QSplitter(Qt.Orientation.Horizontal)
-        
-        # 左侧：配置树
-        self.config_tree = QTreeWidget()
-        self.config_tree.setHeaderLabel("配置项")
-        self.config_tree.setMinimumWidth(200)
+        """初始化UI（静态骨架定义在 config_dialog.ui，含四个编辑页面）"""
+        uic.loadUi(find_resource('config_dialog.ui'), self)
+
+        # 分割器比例：左树 200 / 右编辑区 600
+        self.splitter.setSizes([200, 600])
+
+        # 配置树选择信号
         self.config_tree.itemSelectionChanged.connect(self.on_config_item_selected)
-        
-        # 右侧：配置编辑区
-        self.config_stack = QStackedWidget()
-        
-        # 通用编辑页面
-        self.general_edit_page = self.create_general_edit_page()
-        self.config_stack.addWidget(self.general_edit_page)
-        
-        # JSON编辑页面
-        self.json_edit_page = self.create_json_edit_page()
-        self.config_stack.addWidget(self.json_edit_page)
-        
-        # 备份管理页面
-        self.backup_page = self.create_backup_page()
-        self.config_stack.addWidget(self.backup_page)
-        
-        # 验证页面
-        self.validation_page = self.create_validation_page()
-        self.config_stack.addWidget(self.validation_page)
-        
-        splitter.addWidget(self.config_tree)
-        splitter.addWidget(self.config_stack)
-        splitter.setSizes([200, 600])
-        
-        main_layout.addWidget(splitter)
-        
-        # 状态栏
-        status_layout = QHBoxLayout()
-        self.status_label = QLabel("就绪")
-        self.modified_label = QLabel("")
-        
-        status_layout.addWidget(self.status_label)
-        status_layout.addStretch()
-        status_layout.addWidget(self.modified_label)
-        
-        main_layout.addLayout(status_layout)
-        
-        # 按钮
-        button_layout = QHBoxLayout()
-        
-        self.reload_button = QPushButton("重新加载")
+
+        # JSON编辑器信号
+        self.json_editor.textChanged.connect(self.on_json_changed)
+
+        # 备份表格列拉伸模式（.ui 无法表达全列 Stretch，运行时设置）
+        self.backup_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+
+        # 页面内按钮信号
+        self.format_json_button.clicked.connect(self.format_json)
+        self.validate_json_button.clicked.connect(self.validate_json)
+        self.refresh_backups_button.clicked.connect(self.refresh_backup_list)
+        self.create_backup_button.clicked.connect(self.create_backup)
+        self.delete_backup_button.clicked.connect(self.delete_selected_backup)
+        self.run_validation_button.clicked.connect(self.run_validation)
+        self.fix_issues_button.clicked.connect(self.fix_validation_issues)
+
+        # 底部功能按钮信号
         self.reload_button.clicked.connect(self.reload_config)
-        
-        self.validate_button = QPushButton("验证配置")
         self.validate_button.clicked.connect(self.validate_config)
-        
-        self.export_button = QPushButton("导出配置")
         self.export_button.clicked.connect(self.export_config)
-        
-        self.import_button = QPushButton("导入配置")
         self.import_button.clicked.connect(self.import_config)
-        
-        self.reset_button = QPushButton("重置默认")
         self.reset_button.clicked.connect(self.reset_to_default)
-        
-        button_layout.addWidget(self.reload_button)
-        button_layout.addWidget(self.validate_button)
-        button_layout.addWidget(self.export_button)
-        button_layout.addWidget(self.import_button)
-        button_layout.addWidget(self.reset_button)
-        button_layout.addStretch()
-        
-        # 对话框按钮
-        self.button_box = QDialogButtonBox()
+
+        # 对话框按钮（自定义文本按钮运行时添加）
         self.save_button = self.button_box.addButton("保存", QDialogButtonBox.ButtonRole.AcceptRole)
         self.cancel_button = self.button_box.addButton("取消", QDialogButtonBox.ButtonRole.RejectRole)
         self.save_button.clicked.connect(self.save_config)
         self.cancel_button.clicked.connect(self.reject)
-        
-        button_layout.addWidget(self.button_box)
-        
-        main_layout.addLayout(button_layout)
-        
-        self.setLayout(main_layout)
-        
+
+        # 加载备份列表（原在备份页构建时执行）
+        self.refresh_backup_list()
+
         # 初始化配置树
         self.init_config_tree()
     
@@ -175,145 +129,6 @@ class EnhancedConfigDialog(QDialog):
         
         # 展开所有项
         self.config_tree.expandAll()
-    
-    def create_general_edit_page(self):
-        """创建通用编辑页面"""
-        page = QWidget()
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-        layout.setContentsMargins(10, 10, 10, 10)
-        
-        # 标题
-        self.edit_title = QLabel("选择配置项进行编辑")
-        self.edit_title.setStyleSheet(TITLE_LABEL_STYLE)
-        layout.addWidget(self.edit_title)
-        
-        # 编辑表单
-        self.edit_form = QFormLayout()
-        self.edit_form.setSpacing(6)
-        layout.addLayout(self.edit_form)
-        
-        # 占位符
-        layout.addStretch()
-        
-        page.setLayout(layout)
-        return page
-    
-    def create_json_edit_page(self):
-        """创建JSON编辑页面"""
-        page = QWidget()
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-        layout.setContentsMargins(10, 10, 10, 10)
-        
-        # 标题
-        json_title = QLabel("JSON编辑器 (直接编辑配置)")
-        json_title.setStyleSheet(TITLE_LABEL_STYLE)
-        layout.addWidget(json_title)
-        
-        # JSON编辑器
-        self.json_editor = QTextEdit()
-        self.json_editor.setFont(QFont("Consolas", 10))
-        self.json_editor.setMinimumHeight(400)
-        self.json_editor.textChanged.connect(self.on_json_changed)
-        
-        # 格式化按钮
-        format_layout = QHBoxLayout()
-        self.format_json_button = QPushButton("格式化JSON")
-        self.format_json_button.clicked.connect(self.format_json)
-        
-        self.validate_json_button = QPushButton("验证JSON")
-        self.validate_json_button.clicked.connect(self.validate_json)
-        
-        format_layout.addWidget(self.format_json_button)
-        format_layout.addWidget(self.validate_json_button)
-        format_layout.addStretch()
-        
-        layout.addLayout(format_layout)
-        layout.addWidget(self.json_editor)
-        
-        page.setLayout(layout)
-        return page
-    
-    def create_backup_page(self):
-        """创建备份管理页面"""
-        page = QWidget()
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-        layout.setContentsMargins(10, 10, 10, 10)
-        
-        # 标题
-        backup_title = QLabel("配置备份管理")
-        backup_title.setStyleSheet(TITLE_LABEL_STYLE)
-        layout.addWidget(backup_title)
-        
-        # 备份列表
-        self.backup_table = QTableWidget()
-        self.backup_table.setColumnCount(5)
-        self.backup_table.setHorizontalHeaderLabels(["文件名", "大小", "修改时间", "操作", ""])
-        self.backup_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        
-        # 按钮
-        backup_button_layout = QHBoxLayout()
-        
-        self.refresh_backups_button = QPushButton("刷新列表")
-        self.refresh_backups_button.clicked.connect(self.refresh_backup_list)
-        
-        self.create_backup_button = QPushButton("创建备份")
-        self.create_backup_button.clicked.connect(self.create_backup)
-        
-        self.delete_backup_button = QPushButton("删除选中")
-        self.delete_backup_button.clicked.connect(self.delete_selected_backup)
-        
-        backup_button_layout.addWidget(self.refresh_backups_button)
-        backup_button_layout.addWidget(self.create_backup_button)
-        backup_button_layout.addWidget(self.delete_backup_button)
-        backup_button_layout.addStretch()
-        
-        layout.addLayout(backup_button_layout)
-        layout.addWidget(self.backup_table)
-        
-        # 加载备份列表
-        self.refresh_backup_list()
-        
-        page.setLayout(layout)
-        return page
-    
-    def create_validation_page(self):
-        """创建验证页面"""
-        page = QWidget()
-        layout = QVBoxLayout()
-        layout.setSpacing(8)
-        layout.setContentsMargins(10, 10, 10, 10)
-        
-        # 标题
-        validation_title = QLabel("配置验证")
-        validation_title.setStyleSheet(TITLE_LABEL_STYLE)
-        layout.addWidget(validation_title)
-        
-        # 验证结果
-        self.validation_result = QTextEdit()
-        self.validation_result.setReadOnly(True)
-        self.validation_result.setFont(QFont("Consolas", 10))
-        
-        # 验证按钮
-        validation_button_layout = QHBoxLayout()
-        
-        self.run_validation_button = QPushButton("运行验证")
-        self.run_validation_button.clicked.connect(self.run_validation)
-        
-        self.fix_issues_button = QPushButton("自动修复问题")
-        self.fix_issues_button.clicked.connect(self.fix_validation_issues)
-        
-        validation_button_layout.addWidget(self.run_validation_button)
-        validation_button_layout.addWidget(self.fix_issues_button)
-        validation_button_layout.addStretch()
-        
-        layout.addLayout(validation_button_layout)
-        layout.addWidget(self.validation_result)
-        
-        page.setLayout(layout)
-        return page
     
     def connect_signals(self):
         """连接信号"""

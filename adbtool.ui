@@ -2020,7 +2020,7 @@ adb shell am start com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineM
                 <string>空格转义为 \ （反斜杠+空格）</string>
                </property>
                <property name="checked">
-                <bool>true</bool>
+                <bool>false</bool>
                </property>
               </widget>
              </item>

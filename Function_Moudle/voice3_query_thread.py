@@ -24,14 +24,14 @@ class Voice3QueryThread(QThread):
     result_signal = pyqtSignal(str)     # 最终结果输出
 
     def __init__(self, device_id=None, query_text=None,
-                 connection_mode='adb', u2_device=None, escape_spaces=True):
+                 connection_mode='adb', u2_device=None, escape_spaces=False):
         """
         Args:
             device_id: 设备ID（ADB模式使用）
             query_text: 用户输入的原始指令文本（如 "play online music"）
             connection_mode: 'adb' 或 'u2'
             u2_device: uiautomator2 设备对象（仅 u2 模式使用）
-            escape_spaces: 是否把空格转义为 "\\ "（反斜杠+空格），默认开启
+            escape_spaces: 是否把空格转义为 "\\ "（反斜杠+空格），默认关闭
         """
         super().__init__()
         self.device_id = device_id

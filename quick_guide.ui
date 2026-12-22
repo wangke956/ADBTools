@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>QuickGuide</class>
+ <widget class="QDialog" name="QuickGuide">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>500</width>
+    <height>420</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>500</width>
+    <height>0</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>快速入门</string>
+  </property>
+  <layout class="QVBoxLayout" name="main_layout">
+   <item>
+    <widget class="QLabel" name="title_label">
+     <property name="font">
+      <font>
+       <pointsize>16</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>欢迎使用ADBTools！</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTextEdit" name="content_text">
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="plainText">
+      <string>
+ADBTools 是一个强大的Android设备管理工具，主要功能包括：
+
+📱 设备管理：连接、刷新、重启设备
+📦 应用管理：安装、卸载、停止应用
+📁 文件管理：拉取文件、截图、日志
+🔧 系统工具：获取Root权限、设置日期时间
+🎮 VR功能：VR环境切换、网络检查
+⚙️ 项目功能：批量安装、版本验证
+
+入门指南：
+1. 点击"刷新设备"按钮连接设备
+2. 在设备列表中选择设备
+3. 使用各个功能模块进行操作
+
+查看更多详细帮助，请点击菜单"帮助"。
+        </string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="ok_button">
+     <property name="text">
+      <string>我知道了</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

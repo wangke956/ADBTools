@@ -778,8 +778,8 @@ QPushButton:hover {{
         
         只弹窗提示有新版本，不显示在 textBrowser 中
         """
-        from PyQt6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
-        from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE
+        from PyQt6.QtWidgets import QMessageBox, QDialog
+        from Function_Moudle.dialog_styles import apply_dialog_style
         
         current_version = update_info.get('current_version', '未知')
         latest_version = update_info.get('latest_version', '未知')
@@ -809,49 +809,20 @@ QPushButton:hover {{
         
         # 有安装文件可用，提供更多选项
         if setup_file:
-            # 创建自定义对话框
+            # 创建自定义对话框（UI 结构定义在 update_notify_dialog.ui）
+            from app_paths import find_resource
             dialog = QDialog(self)
-            dialog.setWindowTitle("发现新版本")
-            dialog.setMinimumWidth(450)
+            uic.loadUi(find_resource('update_notify_dialog.ui'), dialog)
             apply_dialog_style(dialog)
-            
-            layout = QVBoxLayout()
-            layout.setSpacing(10)
-            layout.setContentsMargins(20, 20, 20, 20)
-            
-            # 标题
-            title_label = QLabel("发现新版本")
-            title_label.setStyleSheet(TITLE_LABEL_STYLE)
-            layout.addWidget(title_label)
-            
-            # 消息标签
-            msg_label = QLabel(message)
-            msg_label.setWordWrap(True)
-            layout.addWidget(msg_label)
-            
-            # 按钮布局
-            button_layout = QHBoxLayout()
-            button_layout.setSpacing(8)
-            
-            # 自动下载并安装按钮
-            auto_download_btn = QPushButton("自动下载并安装")
-            auto_download_btn.clicked.connect(lambda: self._start_auto_download(update_info, dialog))
-            
-            # 手动下载按钮
-            manual_download_btn = QPushButton("手动下载")
-            manual_download_btn.clicked.connect(lambda: self._open_browser(html_url, dialog))
-            
-            # 稍后提醒按钮
-            later_btn = QPushButton("稍后提醒")
-            later_btn.clicked.connect(dialog.reject)
-            
-            button_layout.addWidget(auto_download_btn)
-            button_layout.addWidget(manual_download_btn)
-            button_layout.addWidget(later_btn)
-            
-            layout.addLayout(button_layout)
-            dialog.setLayout(layout)
-            
+
+            # 消息文本运行时填充
+            dialog.msg_label.setText(message)
+
+            # 按钮信号连接
+            dialog.auto_download_btn.clicked.connect(lambda: self._start_auto_download(update_info, dialog))
+            dialog.manual_download_btn.clicked.connect(lambda: self._open_browser(html_url, dialog))
+            dialog.later_btn.clicked.connect(dialog.reject)
+
             dialog.exec()
         else:
             # 没有安装文件，只有手动下载选项
@@ -871,8 +842,8 @@ QPushButton:hover {{
 
     def handle_update_available(self, update_info):
         """处理有更新可用的信号"""
-        from PyQt6.QtWidgets import QMessageBox, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
-        from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE
+        from PyQt6.QtWidgets import QMessageBox, QDialog
+        from Function_Moudle.dialog_styles import apply_dialog_style
         
         current_version = update_info.get('current_version', '未知')
         latest_version = update_info.get('latest_version', '未知')
@@ -947,49 +918,21 @@ QPushButton:hover {{
         else:
             # 有安装文件可用，提供更多选项
             if setup_file:
-                # 创建自定义对话框
+                # 创建自定义对话框（UI 结构定义在 update_notify_dialog.ui）
+                from app_paths import find_resource
                 dialog = QDialog(self)
-                dialog.setWindowTitle("发现新版本")
-                dialog.setMinimumWidth(450)
+                uic.loadUi(find_resource('update_notify_dialog.ui'), dialog)
                 apply_dialog_style(dialog)
-                
-                layout = QVBoxLayout()
-                layout.setSpacing(10)
-                layout.setContentsMargins(20, 20, 20, 20)
-                
-                # 标题
-                title_label = QLabel("发现新版本")
-                title_label.setStyleSheet(TITLE_LABEL_STYLE)
-                layout.addWidget(title_label)
-                
-                # 消息标签
-                msg_label = QLabel(message)
-                msg_label.setWordWrap(True)
-                layout.addWidget(msg_label)
-                
-                # 按钮布局
-                button_layout = QHBoxLayout()
-                button_layout.setSpacing(8)
-                
-                # 自动下载并安装按钮
-                auto_download_btn = QPushButton("自动下载并安装")
-                auto_download_btn.clicked.connect(lambda: self._start_auto_download(update_info, dialog))
-                
-                # 手动下载按钮
-                manual_download_btn = QPushButton("手动下载")
-                manual_download_btn.clicked.connect(lambda: self._open_browser(html_url, dialog))
-                
-                # 取消按钮
-                cancel_btn = QPushButton("取消")
-                cancel_btn.clicked.connect(dialog.reject)
-                
-                button_layout.addWidget(auto_download_btn)
-                button_layout.addWidget(manual_download_btn)
-                button_layout.addWidget(cancel_btn)
-                
-                layout.addLayout(button_layout)
-                dialog.setLayout(layout)
-                
+
+                # 消息文本运行时填充；手动检查场景第三按钮为“取消”
+                dialog.msg_label.setText(message)
+                dialog.later_btn.setText("取消")
+
+                # 按钮信号连接
+                dialog.auto_download_btn.clicked.connect(lambda: self._start_auto_download(update_info, dialog))
+                dialog.manual_download_btn.clicked.connect(lambda: self._open_browser(html_url, dialog))
+                dialog.later_btn.clicked.connect(dialog.reject)
+
                 dialog.exec()
             else:
                 # 没有安装文件，只有手动下载选项

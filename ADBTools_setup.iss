@@ -61,6 +61,18 @@ Source: "{#SourceDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\adbtool.ui"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\file_manager_ui.ui"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Dialog_proxy.ui"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#SourceDir}\update_notify_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\download_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\error_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\error_help_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\operation_guide.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\quick_guide.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\u2_reinit_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\apk_select_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\config_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\transfer_progress_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\chmod_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\text_editor_dialog.ui"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\adbtools_config.json"; DestDir: "{app}"; Flags: ignoreversion
 ; 注意: command_history.log 是运行时生成的日志文件，不需要打包
 

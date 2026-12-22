@@ -353,9 +353,9 @@ class LogManager:
             self.main_window.textBrowser.append(f"语音3.0指令下发失败: {e}")
 
     def _voice3_escape_enabled(self):
-        """读取语音3.0空格转义复选框状态（控件不存在时默认开启转义）"""
+        """读取语音3.0空格转义复选框状态（控件不存在时默认不转义）"""
         checkbox = getattr(self.main_window, 'voice3_escape_checkbox', None)
-        return checkbox.isChecked() if checkbox is not None else True
+        return checkbox.isChecked() if checkbox is not None else False
 
     def voice3_update_preview(self, text=None):
         """实时刷新语音3.0命令预览框

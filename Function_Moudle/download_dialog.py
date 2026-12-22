@@ -1,6 +1,6 @@
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
-                             QProgressBar, QPushButton, QMessageBox, QTextEdit)
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+from PyQt6.QtWidgets import QDialog, QMessageBox
+from PyQt6.QtCore import pyqtSignal, QTimer
+from PyQt6 import uic
 import os
 import subprocess
 import sys
@@ -8,7 +8,8 @@ import sys
 # 添加项目根目录到Python路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from Function_Moudle.dialog_styles import apply_dialog_style, TITLE_LABEL_STYLE
+from app_paths import find_resource
+from Function_Moudle.dialog_styles import apply_dialog_style
 
 
 class DownloadDialog(QDialog):
@@ -28,78 +29,30 @@ class DownloadDialog(QDialog):
         self.setup_ui()
         
     def setup_ui(self):
-        """设置UI"""
-        self.setWindowTitle("下载更新")
-        self.setMinimumWidth(500)
-        self.setMinimumHeight(300)
-        
-        # 主布局
-        main_layout = QVBoxLayout()
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(20, 20, 20, 20)
-        
-        # 标题
-        title_label = QLabel("下载新版本")
-        title_label.setStyleSheet(TITLE_LABEL_STYLE)
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        main_layout.addWidget(title_label)
-        
-        # 版本信息
+        """设置UI（UI 结构定义在 download_dialog.ui）"""
+        uic.loadUi(find_resource('download_dialog.ui'), self)
+
+        # 版本信息与更新说明运行时填充
         if self.update_info:
             version_text = f"当前版本: v{self.update_info.get('current_version', '未知')}\n"
             version_text += f"最新版本: v{self.update_info.get('latest_version', '未知')}"
-            version_label = QLabel(version_text)
-            version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            main_layout.addWidget(version_label)
-            
-            # 更新说明
+            self.version_label.setText(version_text)
+
             release_body = self.update_info.get('release_body', '')
             if release_body:
                 if len(release_body) > 200:
                     release_body = release_body[:200] + "..."
-                release_label = QLabel(f"更新说明:\n{release_body}")
-                release_label.setWordWrap(True)
-                main_layout.addWidget(release_label)
-        
-        # 进度条
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setRange(0, 100)
-        self.progress_bar.setTextVisible(True)
-        main_layout.addWidget(self.progress_bar)
-        
-        # 状态标签
-        self.status_label = QLabel("准备下载...")
-        self.status_label.setWordWrap(True)
-        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        main_layout.addWidget(self.status_label)
-        
-        # 详细日志
-        self.log_text = QTextEdit()
-        self.log_text.setReadOnly(True)
-        self.log_text.setMaximumHeight(100)
-        main_layout.addWidget(self.log_text)
-        
-        # 按钮布局
-        button_layout = QHBoxLayout()
-        
-        self.cancel_button = QPushButton("取消")
+                self.release_label.setText(f"更新说明:\n{release_body}")
+            else:
+                self.release_label.setVisible(False)
+        else:
+            self.version_label.setVisible(False)
+            self.release_label.setVisible(False)
+
+        # 按钮信号连接
         self.cancel_button.clicked.connect(self.cancel_download)
-        
-        self.download_button = QPushButton("开始下载")
         self.download_button.clicked.connect(self.start_download)
-        
-        self.install_button = QPushButton("安装")
         self.install_button.clicked.connect(self.install_update)
-        self.install_button.setEnabled(False)
-        
-        button_layout.addStretch()
-        button_layout.addWidget(self.cancel_button)
-        button_layout.addWidget(self.download_button)
-        button_layout.addWidget(self.install_button)
-        
-        main_layout.addLayout(button_layout)
-        
-        self.setLayout(main_layout)
         
     def log_message(self, message):
         """添加日志消息"""
