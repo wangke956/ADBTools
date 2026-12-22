@@ -337,7 +337,8 @@ class LogManager:
                 device_id=device_id,
                 query_text=query_text,
                 connection_mode=current_connection_mode,
-                u2_device=current_u2_device
+                u2_device=current_u2_device,
+                escape_spaces=self._voice3_escape_enabled()
             )
             self.main_window.voice3_query_thread.progress_signal.connect(self.main_window.textBrowser.append)
             self.main_window.voice3_query_thread.result_signal.connect(self.main_window.textBrowser.append)
@@ -350,6 +351,11 @@ class LogManager:
         except Exception as e:
             log_method_result("voice3_execute_query", False, str(e))
             self.main_window.textBrowser.append(f"语音3.0指令下发失败: {e}")
+
+    def _voice3_escape_enabled(self):
+        """读取语音3.0空格转义复选框状态（控件不存在时默认开启转义）"""
+        checkbox = getattr(self.main_window, 'voice3_escape_checkbox', None)
+        return checkbox.isChecked() if checkbox is not None else True
 
     def voice3_update_preview(self, text=None):
         """实时刷新语音3.0命令预览框
@@ -368,7 +374,8 @@ class LogManager:
                 preview_widget.setPlainText("")
                 return
             # 使用与线程一致的构造逻辑，避免预览与实际执行命令不一致
-            dummy = Voice3QueryThread(device_id=None, query_text=query_text)
+            dummy = Voice3QueryThread(device_id=None, query_text=query_text,
+                                      escape_spaces=self._voice3_escape_enabled())
             shell_cmd = dummy.build_shell_command()
             device_id = self.get_selected_device() or "<device>"
             preview_widget.setPlainText(f"adb -s {device_id} shell {shell_cmd}")

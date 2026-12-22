@@ -10,7 +10,7 @@ class Voice3QueryThread(QThread):
                      -a com.google.cloud.ml.api.cca.sample.VOICELESS_QUERY
                      --es query "<escaped_text>"
 
-    其中 escaped_text 会把空格替换为 "\\ "（反斜杠+空格），以适配 Android shell 的参数解析。
+    其中 escaped_text 可选是否把空格替换为 "\\ "（反斜杠+空格），以适配 Android shell 的参数解析。
     """
 
     # 目标广播接收器与动作
@@ -24,19 +24,21 @@ class Voice3QueryThread(QThread):
     result_signal = pyqtSignal(str)     # 最终结果输出
 
     def __init__(self, device_id=None, query_text=None,
-                 connection_mode='adb', u2_device=None):
+                 connection_mode='adb', u2_device=None, escape_spaces=True):
         """
         Args:
             device_id: 设备ID（ADB模式使用）
             query_text: 用户输入的原始指令文本（如 "play online music"）
             connection_mode: 'adb' 或 'u2'
             u2_device: uiautomator2 设备对象（仅 u2 模式使用）
+            escape_spaces: 是否把空格转义为 "\\ "（反斜杠+空格），默认开启
         """
         super().__init__()
         self.device_id = device_id
         self.query_text = query_text or ""
         self.connection_mode = connection_mode
         self.u2_device = u2_device
+        self.escape_spaces = escape_spaces
 
     @staticmethod
     def escape_query(text: str) -> str:
@@ -52,7 +54,7 @@ class Voice3QueryThread(QThread):
 
     def build_shell_command(self) -> str:
         """构造设备端 shell 命令（不含 'adb -s xxx shell' 前缀）"""
-        escaped = self.escape_query(self.query_text)
+        escaped = self.escape_query(self.query_text) if self.escape_spaces else self.query_text
         return (
             f'am broadcast -n {self.BROADCAST_COMPONENT} '
             f'-a {self.BROADCAST_ACTION} '

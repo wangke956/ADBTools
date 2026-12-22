@@ -286,11 +286,16 @@ class ADB_Mainwindow(QMainWindow):
             self.voice3_query_input = self.findChild(QtWidgets.QLineEdit, 'voice3_query_input')
             self.voice3_command_preview = self.findChild(QtWidgets.QTextEdit, 'voice3_command_preview')
             self.voice3_execute_button = self.findChild(QtWidgets.QPushButton, 'voice3_execute_button')
+            self.voice3_escape_checkbox = self.findChild(QtWidgets.QCheckBox, 'voice3_escape_checkbox')
             if self.voice3_execute_button:
                 self.voice3_execute_button.clicked.connect(self.log_operations.voice3_execute_query)
             if self.voice3_query_input:
                 # 输入变化实时刷新预览
                 self.voice3_query_input.textChanged.connect(self.log_operations.voice3_update_preview)
+            if self.voice3_escape_checkbox:
+                # 勾选/取消空格转义时实时刷新预览
+                self.voice3_escape_checkbox.toggled.connect(
+                    lambda _checked: self.log_operations.voice3_update_preview())
             # 设备切换时也刷新预览（把新 device_id 写入预览命令）
             self.ComboxButton.textActivated.connect(
                 lambda _text: self.log_operations.voice3_update_preview())

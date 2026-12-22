@@ -2007,6 +2007,24 @@ adb shell am start com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineM
               </widget>
              </item>
              <item>
+              <widget class="QCheckBox" name="voice3_escape_checkbox">
+               <property name="font">
+                <font>
+                 <pointsize>11</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>勾选后指令文本中的空格会被转义为 \ （反斜杠+空格）；取消勾选则保留原始空格</string>
+               </property>
+               <property name="text">
+                <string>空格转义为 \ （反斜杠+空格）</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="QLabel" name="voice3_preview_label">
                <property name="text">
                 <string>命令预览：</string>
