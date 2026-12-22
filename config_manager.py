@@ -17,7 +17,7 @@ class ConfigManager:
         "version": {
             "major": 1,
             "minor": 8,
-            "patch": 50,
+            "patch": 54,
             "build": 0,
         },
         "adb": {

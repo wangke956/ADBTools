@@ -19,7 +19,7 @@ class EnhancedConfigManager:
         "version": {
             "major": 1,
             "minor": 8,
-            "patch": 44,
+            "patch": 54,
             "build": 0,
         },
         "adb": {
