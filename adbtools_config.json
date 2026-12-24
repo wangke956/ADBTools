@@ -118,7 +118,7 @@
     "pull_log": "Ctrl+L",
     "reboot_device": "Ctrl+R"
   },
-  "file_version": "1.8.54",
+  "file_version": "1.8.55",
   "file_manager": {
     "window_size": [
       1468,

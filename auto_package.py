@@ -750,7 +750,7 @@ def main():
         # 检查是否为非交互式运行
         if len(sys.argv) > 1 and sys.argv[1] == "--non-interactive":
             # 非交互式运行，使用默认版本号和路径
-            version = "1.8.54"
+            version = "1.8.55"
             platform_tools_path = Path(r"D:\work_tools\platform-tools")
             print(f"非交互式运行，使用版本号: {version}")
             print(f"platform-tools 路径: {platform_tools_path}")
