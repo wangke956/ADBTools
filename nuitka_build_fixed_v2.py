@@ -199,29 +199,9 @@ def get_nuitka_command(build_type="onefile"):
         else:
             print(f"警告: 数据文件不存在: {src_path}")
 
-    # TTS播放修复：Qt6 的 ffmpeg 多媒体后端插件（ffmpegmediaplugin.dll）依赖 Qt6/bin 下的
-    # avcodec/avformat/avutil/swresample/swscale DLL，Nuitka 依赖扫描不搜索该目录，
-    # 需显式收录到包根目录（运行时 Nuitka 已将程序目录加入 PATH，可被正常加载）
-    try:
-        import PyQt6
-        qt_bin_dir = Path(PyQt6.__file__).parent / "Qt6" / "bin"
-        if qt_bin_dir.exists():
-            ffmpeg_dlls = sorted(
-                list(qt_bin_dir.glob("av*.dll"))
-                + list(qt_bin_dir.glob("swresample*.dll"))
-                + list(qt_bin_dir.glob("swscale*.dll"))
-            )
-            for dll_path in ffmpeg_dlls:
-                cmd.append(f"--include-data-files={dll_path}={dll_path.name}")
-            if ffmpeg_dlls:
-                print(f"✅ 已包含 QtMultimedia ffmpeg 依赖 DLL {len(ffmpeg_dlls)} 个: "
-                      + ", ".join(p.name for p in ffmpeg_dlls))
-            else:
-                print(f"警告: {qt_bin_dir} 下未找到 ffmpeg 依赖 DLL")
-        else:
-            print(f"警告: Qt6/bin 目录不存在: {qt_bin_dir}，TTS播放可能无声")
-    except ImportError:
-        print("警告: 未安装 PyQt6，跳过 ffmpeg 依赖 DLL 包含")
+    # 注：Qt6 ffmpeg 后端依赖的 avcodec/avformat/avutil/swresample/swscale DLL 无需显式收录：
+    # Nuitka 扫描 ffmpegmediaplugin.dll 依赖时会自动将其复制到包根目录；
+    # 若再用 --include-data-files 显式收录同名 DLL 会触发 FATAL 路径冲突导致构建失败
 
     # 添加Function_Moudle目录
     function_module_dir = PROJECT_ROOT / "Function_Moudle"
