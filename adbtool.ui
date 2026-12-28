@@ -2081,6 +2081,72 @@ adb shell am start com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineM
             </layout>
            </widget>
           </item>
+          <item>
+           <widget class="QGroupBox" name="groupBox_voice3_quick">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+             </font>
+            </property>
+            <property name="title">
+             <string>快捷操作</string>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_voice3_quick">
+             <item>
+              <widget class="QPushButton" name="voice3_open_engineering_button">
+               <property name="minimumSize">
+                <size>
+                 <width>50</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Agency FB</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>【打开语音工程模式】
+adb shell am start -n com.saicmotor.voiceservice/com.saicmotor.voiceagent.VREngineModeActivity</string>
+               </property>
+               <property name="text">
+                <string>打开语音工程模式</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="voice3_wake_assistant_button">
+               <property name="minimumSize">
+                <size>
+                 <width>50</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <family>Agency FB</family>
+                 <pointsize>12</pointsize>
+                </font>
+               </property>
+               <property name="toolTip">
+                <string>【唤醒语音助手】
+adb shell am broadcast -a com.saicmotor.voiceservice.vr.start</string>
+               </property>
+               <property name="text">
+                <string>唤醒语音助手</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
          </layout>
         </widget>
         <widget class="QWidget" name="tab_tts_translate">

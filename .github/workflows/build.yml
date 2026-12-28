@@ -423,18 +423,12 @@ jobs:
           
           ### 更新内容
           
-          #### v1.8.55 (2026-12-24)
-          **问题修复**
-          - 🔧 修复保存路径含中文时全量日志拉取报 Not a directory、只拉到空目录的问题：自动经纯英文中转目录拉取后再移动到目标路径
-          - 🔧 日志文件权限不足时自动 adb root 提权重试，解决"只有文件夹没有内容"
-          - 🔧 修复完整性校验误判全部缺失导致重复补拉和日志刷屏
-          
+          #### v1.8.56 (2026-12-28)
           **新增功能**
-          - ✅ 全量日志拉取实时进度：百分比 + 文件数 + 已拉取/总大小
-          - ✅ pull 失败自动 tar 兜底回传；拉取后清单对比校验，缺失文件自动补拉
+          - ✅ 语音3.0页新增「快捷操作」：「打开语音工程模式」与「唤醒语音助手」两个快捷按钮，兼容 ADB/U2 双连接模式
           
-          **体验优化**
-          - 🔧 UI 输出精简：只显示总量、进度、关键报错与结果，不再逐条回显命令
+          **问题修复**
+          - 🔧 修复打包安装版 TTS 翻译页「合成并播放」无声：Nuitka 打包显式包含 Qt6 multimedia 后端插件与 ffmpeg 依赖 DLL，QMediaPlayer 不再初始化失败
           
           ### 下载
           - [便携版 ZIP](https://github.com/${{ github.repository }}/releases/download/v${{ steps.get_version.outputs.version }}/ADBTools_${{ steps.get_version.outputs.version }}_Windows.zip)

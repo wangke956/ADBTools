@@ -382,6 +382,59 @@ class LogManager:
         except Exception as e:
             logger.warning(f"刷新语音3.0命令预览失败: {e}")
 
+    # 语音3.0 快捷操作固定命令（不含 'adb -s xxx shell' 前缀）
+    VOICE3_ENGINEERING_SHELL_CMD = (
+        "am start -n com.saicmotor.voiceservice/"
+        "com.saicmotor.voiceagent.VREngineModeActivity"
+    )
+    VOICE3_WAKE_ASSISTANT_SHELL_CMD = "am broadcast -a com.saicmotor.voiceservice.vr.start"
+
+    def voice3_open_engineering_mode(self):
+        """打开语音工程模式（am start VREngineModeActivity）"""
+        self._voice3_run_quick_action(
+            "voice3_open_engineering_button", "voice3_open_engineering_mode",
+            "打开语音工程模式", self.VOICE3_ENGINEERING_SHELL_CMD)
+
+    def voice3_wake_assistant(self):
+        """唤醒语音助手（am broadcast vr.start）"""
+        self._voice3_run_quick_action(
+            "voice3_wake_assistant_button", "voice3_wake_assistant",
+            "唤醒语音助手", self.VOICE3_WAKE_ASSISTANT_SHELL_CMD)
+
+    def _voice3_run_quick_action(self, button_name, method_name, action_name, shell_cmd):
+        """语音3.0 快捷操作通用执行逻辑：校验设备后启动单命令线程"""
+        device_id = self.get_selected_device()
+        devices_id_lst = self.get_new_device_lst()
+
+        log_button_click(button_name, action_name)
+
+        if device_id not in devices_id_lst:
+            log_method_result(method_name, False, "设备未连接")
+            self.main_window.textBrowser.append("设备未连接！")
+            return
+
+        try:
+            # 动态获取当前的连接模式和 u2 设备
+            current_connection_mode = getattr(self.main_window, 'connection_mode', 'adb') or 'adb'
+            current_u2_device = getattr(self.main_window, 'd', None)
+
+            from Function_Moudle.voice3_query_thread import Voice3ShellCommandThread
+            self.main_window.voice3_action_thread = Voice3ShellCommandThread(
+                device_id=device_id,
+                shell_cmd=shell_cmd,
+                action_name=action_name,
+                connection_mode=current_connection_mode,
+                u2_device=current_u2_device
+            )
+            self.main_window.voice3_action_thread.progress_signal.connect(self.main_window.textBrowser.append)
+            self.main_window.voice3_action_thread.result_signal.connect(self.main_window.textBrowser.append)
+            self.main_window.voice3_action_thread.start()
+
+            log_method_result(method_name, True, f"{action_name}线程已启动 | 设备: {device_id}")
+        except Exception as e:
+            log_method_result(method_name, False, str(e))
+            self.main_window.textBrowser.append(f"{action_name}失败: {e}")
+
     # ==================== VHAL 告警注入（ZXD项目 Inbox 告警测试）====================
     def _vhal_read_inputs(self):
         """读取并解析 VHAL 告警注入输入框

@@ -161,6 +161,7 @@ class ADB_Mainwindow(QMainWindow):
         self.keyboard_thread = None  # 输入法操作线程
         self.voice_asr_test_thread = None  # 语音识别测试线程
         self.voice3_query_thread = None  # 语音3.0 指令下发线程
+        self.voice3_action_thread = None  # 语音3.0 快捷操作线程（工程模式/唤醒助手）
         self.vhal_warning_inject_thread = None  # VHAL 告警注入线程（ZXD项目 Inbox 告警测试）
         self.tts_fetch_thread = None  # 设备TTS文本获取线程
         self.tts_monitor_thread = None  # 设备TTS持续监听线程
@@ -289,6 +290,13 @@ class ADB_Mainwindow(QMainWindow):
             self.voice3_escape_checkbox = self.findChild(QtWidgets.QCheckBox, 'voice3_escape_checkbox')
             if self.voice3_execute_button:
                 self.voice3_execute_button.clicked.connect(self.log_operations.voice3_execute_query)
+            # 快捷操作按钮（打开语音工程模式 / 唤醒语音助手）
+            self.voice3_open_engineering_button = self.findChild(QtWidgets.QPushButton, 'voice3_open_engineering_button')
+            self.voice3_wake_assistant_button = self.findChild(QtWidgets.QPushButton, 'voice3_wake_assistant_button')
+            if self.voice3_open_engineering_button:
+                self.voice3_open_engineering_button.clicked.connect(self.log_operations.voice3_open_engineering_mode)
+            if self.voice3_wake_assistant_button:
+                self.voice3_wake_assistant_button.clicked.connect(self.log_operations.voice3_wake_assistant)
             if self.voice3_query_input:
                 # 输入变化实时刷新预览
                 self.voice3_query_input.textChanged.connect(self.log_operations.voice3_update_preview)

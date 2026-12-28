@@ -64,6 +64,8 @@ CONFIG = {
         "PyQt6.QtCore",
         "PyQt6.QtWidgets",
         "PyQt6.QtGui",
+        # TTS翻译页播放依赖 QtMultimedia（代码中延迟导入），显式包含确保 Qt6Multimedia.dll 入包
+        "PyQt6.QtMultimedia",
         "qdarkstyle",
         "qfluentwidgets",
         "qtmodern",
@@ -140,6 +142,9 @@ def get_nuitka_command(build_type="onefile"):
 
     cmd = [sys.executable, "-m", "nuitka", "--standalone", "--remove-output", "--assume-yes-for-downloads",
            "--plugin-enable=pyqt6", "--jobs=" + str(os.cpu_count()), "--lto=yes",
+           # Nuitka 默认 sensible 插件列表不含 Qt6 的 multimedia 后端插件（只有 Qt5 的 mediaservice），
+           # 缺失时 QMediaPlayer 初始化失败，TTS合成并播放无声，必须显式追加 multimedia
+           "--include-qt-plugins=sensible,multimedia",
            "--windows-icon-from-ico=" + str(PROJECT_ROOT / CONFIG["icon"]), "--company-name=" + CONFIG["company_name"],
            "--product-name=" + CONFIG["product_name"], "--file-version=" + file_version,
            "--product-version=" + product_version, "--file-description=" + CONFIG["description"],
@@ -193,6 +198,30 @@ def get_nuitka_command(build_type="onefile"):
             cmd.append(f"--include-data-files={src_path}={dst}")
         else:
             print(f"警告: 数据文件不存在: {src_path}")
+
+    # TTS播放修复：Qt6 的 ffmpeg 多媒体后端插件（ffmpegmediaplugin.dll）依赖 Qt6/bin 下的
+    # avcodec/avformat/avutil/swresample/swscale DLL，Nuitka 依赖扫描不搜索该目录，
+    # 需显式收录到包根目录（运行时 Nuitka 已将程序目录加入 PATH，可被正常加载）
+    try:
+        import PyQt6
+        qt_bin_dir = Path(PyQt6.__file__).parent / "Qt6" / "bin"
+        if qt_bin_dir.exists():
+            ffmpeg_dlls = sorted(
+                list(qt_bin_dir.glob("av*.dll"))
+                + list(qt_bin_dir.glob("swresample*.dll"))
+                + list(qt_bin_dir.glob("swscale*.dll"))
+            )
+            for dll_path in ffmpeg_dlls:
+                cmd.append(f"--include-data-files={dll_path}={dll_path.name}")
+            if ffmpeg_dlls:
+                print(f"✅ 已包含 QtMultimedia ffmpeg 依赖 DLL {len(ffmpeg_dlls)} 个: "
+                      + ", ".join(p.name for p in ffmpeg_dlls))
+            else:
+                print(f"警告: {qt_bin_dir} 下未找到 ffmpeg 依赖 DLL")
+        else:
+            print(f"警告: Qt6/bin 目录不存在: {qt_bin_dir}，TTS播放可能无声")
+    except ImportError:
+        print("警告: 未安装 PyQt6，跳过 ffmpeg 依赖 DLL 包含")
 
     # 添加Function_Moudle目录
     function_module_dir = PROJECT_ROOT / "Function_Moudle"

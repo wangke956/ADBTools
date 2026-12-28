@@ -461,6 +461,16 @@ ADBTools/
 
 ## 更新日志
 
+### v1.8.56 (2026-12-28)
+
+**新增功能**
+- ✅ 语音3.0页新增「快捷操作」分组：「打开语音工程模式」（am start VREngineModeActivity）与「唤醒语音助手」（am broadcast vr.start）两个快捷按钮，兼容 ADB/U2 双连接模式，命令悬停提示
+
+**问题修复**
+- 🔧 修复打包安装版 TTS 翻译页「合成并播放」无声的问题（直接运行代码正常）：Nuitka 打包默认不含 Qt6 multimedia 后端插件，导致 QMediaPlayer 初始化失败；现显式包含 multimedia 插件、PyQt6.QtMultimedia 模块及 ffmpeg 依赖 DLL（avcodec/avformat/avutil/swresample/swscale）
+
+---
+
 ### v1.8.55 (2026-12-24)
 
 **问题修复**
@@ -579,4 +589,4 @@ ADBTools/
 
 ---
 
-**最后更新**: 2026-12-24
+**最后更新**: 2026-12-28
