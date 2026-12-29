@@ -423,12 +423,10 @@ jobs:
           
           ### 更新内容
           
-          #### v1.8.56 (2026-12-28)
-          **新增功能**
-          - ✅ 语音3.0页新增「快捷操作」：「打开语音工程模式」与「唤醒语音助手」两个快捷按钮，兼容 ADB/U2 双连接模式
-          
+          #### v1.8.57 (2026-12-29)
           **问题修复**
-          - 🔧 修复打包安装版 TTS 翻译页「合成并播放」无声：Nuitka 打包显式包含 Qt6 multimedia 后端插件与 ffmpeg 依赖 DLL，QMediaPlayer 不再初始化失败
+          - 🔧 修复 TTS 翻译页长文本翻译失败（MyMemory 单次查询上限 500 字符）：超长文本自动按句子边界切分逐段翻译后拼接
+          - 🔧 修复 Google 兜底接口不可达时每次翻译重复等待连接超时：连接失败/超时同样置入 60 秒冷却，冷却期内自动跳过
           
           ### 下载
           - [便携版 ZIP](https://github.com/${{ github.repository }}/releases/download/v${{ steps.get_version.outputs.version }}/ADBTools_${{ steps.get_version.outputs.version }}_Windows.zip)

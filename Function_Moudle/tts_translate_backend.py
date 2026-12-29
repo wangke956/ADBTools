@@ -51,6 +51,8 @@ ONLINE_VOICES = {
 # 请求超时（秒）
 _HTTP_TIMEOUT = 10
 _GRPC_TIMEOUT = 60
+# 在线接口单次查询长度上限（MyMemory 限制 500 字符，超长文本需切分后逐段翻译）
+_ONLINE_MAX_QUERY = 500
 
 # ==================== 在线接口限流防护 ====================
 # 【修改此处】同一接口两次请求的最小间隔（秒），防止突发调用触发 429
@@ -88,7 +90,13 @@ def _http_get_json(provider, url, params):
 
     last_err = None
     for attempt in range(_MAX_RETRIES):
-        resp = requests.get(url, params=params, timeout=_HTTP_TIMEOUT)
+        try:
+            resp = requests.get(url, params=params, timeout=_HTTP_TIMEOUT)
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+            # 网络不可达/超时同样置入冷却，避免后续每次翻译都重复等待超时
+            _PROVIDER_COOLDOWN[provider] = time.time() + _COOLDOWN_SECONDS
+            raise RuntimeError(
+                f"连接失败或超时（{e.__class__.__name__}），接口暂不可达，冷却 {_COOLDOWN_SECONDS} 秒") from e
         if resp.status_code in _RETRY_STATUS:
             retry_after = resp.headers.get('Retry-After', '')
             delay = float(retry_after) if retry_after.isdigit() else (2 ** attempt) + random.uniform(0, 0.5)
@@ -104,6 +112,39 @@ def _http_get_json(provider, url, params):
     _PROVIDER_COOLDOWN[provider] = time.time() + _COOLDOWN_SECONDS
     raise RuntimeError(
         f"{last_err}（重试 {_MAX_RETRIES} 次仍限流，冷却 {_COOLDOWN_SECONDS} 秒）")
+
+
+def _split_text_chunks(text, max_len=_ONLINE_MAX_QUERY):
+    """将超长文本按句子边界切分为不超过 max_len 的片段
+
+    优先在句末标点处切分，超长单句再按逗号/空格细分，仍超长则硬切，
+    最后贪心合并相邻短片段，减少请求次数。
+    """
+    text = text.strip()
+    if len(text) <= max_len:
+        return [text]
+    parts = []
+    for sentence in re.split(r'(?<=[.!?。！？])\s+', text):
+        if len(sentence) <= max_len:
+            parts.append(sentence)
+            continue
+        for sub in re.split(r'(?<=[,;，；])\s+|\s+', sentence):
+            while len(sub) > max_len:
+                parts.append(sub[:max_len])
+                sub = sub[max_len:]
+            if sub:
+                parts.append(sub)
+    chunks, buf = [], ''
+    for part in parts:
+        candidate = f"{buf} {part}" if buf else part
+        if len(candidate) <= max_len:
+            buf = candidate
+        else:
+            chunks.append(buf)
+            buf = part
+    if buf:
+        chunks.append(buf)
+    return chunks
 
 
 def _cache_put(key, value):
@@ -153,15 +194,23 @@ def translate_text(text, source_lang, target_lang):
         logger.info(f"自动检测源语言（启发式）: {source_lang}")
         if source_lang == target_lang:
             return text.strip(), "自动检测（源语言与目标语言相同，无需翻译）"
+    # 超长文本切分后逐段翻译（MyMemory 单次查询上限 500 字符）
+    chunks = _split_text_chunks(text)
+    if len(chunks) > 1:
+        logger.info(f"文本长度 {len(text)} 超过接口上限，切分为 {len(chunks)} 段逐段翻译")
+    joiner = '' if target_lang == 'zh' else ' '
     errors = []
     for provider in (_translate_mymemory, _translate_google):
         try:
-            translated = provider(text, source_lang, target_lang)
-            if translated and translated.strip():
-                translated = translated.strip()
-                _cache_put(cache_key, translated)
-                return translated, provider.provider_name
-            errors.append(f"{provider.provider_name}: 返回空译文")
+            parts = []
+            for chunk in chunks:
+                part = provider(chunk, source_lang, target_lang)
+                if not part or not part.strip():
+                    raise RuntimeError("返回空译文")
+                parts.append(part.strip())
+            translated = joiner.join(parts)
+            _cache_put(cache_key, translated)
+            return translated, provider.provider_name
         except Exception as e:
             errors.append(f"{provider.provider_name}: {e}")
             logger.warning(f"在线翻译失败: {errors[-1]}")
